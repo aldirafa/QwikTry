@@ -1,6 +1,6 @@
 import { ExamApp } from '@/components/exam/ExamApp';
-import { exam } from '@/data/exam';
+import { examPackages } from '@/data/exams';
 
 export default function Home() {
-  return <ExamApp exam={exam} />;
+  return <ExamApp examPackages={examPackages} />;
 }

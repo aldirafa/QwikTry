@@ -13,7 +13,7 @@ export function ResultScreen({ exam }: { exam: ExamConfig }) {
   return (
     <div className="min-h-screen bg-slate-50 px-4 py-8">
       <div className="mx-auto max-w-3xl space-y-4">
-        <ScoreSummary identity={identity} score={score} onStartNewTest={startNewTest} />
+        <ScoreSummary exam={exam} identity={identity} score={score} onStartNewTest={startNewTest} />
         <div className="space-y-3">
           {score.results.map((result) => (
             <QuestionReviewItem key={result.question.id} result={result} />

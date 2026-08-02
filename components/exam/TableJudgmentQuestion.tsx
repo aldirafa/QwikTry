@@ -1,4 +1,4 @@
-import { JUDGMENT_LABELS, type Answer, type TableJudgmentQuestion as TableJudgmentQuestionType } from '@/lib/types';
+import type { Answer, TableJudgmentQuestion as TableJudgmentQuestionType } from '@/lib/types';
 
 export function TableJudgmentQuestion({
   question,
@@ -9,7 +9,7 @@ export function TableJudgmentQuestion({
   answer: Extract<Answer, { type: 'table-judgment' }> | undefined;
   onChange: (answer: Answer) => void;
 }) {
-  const [positiveLabel, negativeLabel] = JUDGMENT_LABELS[question.labelKind];
+  const [positiveLabel, negativeLabel] = question.labels;
   const judgments = answer?.judgments ?? {};
 
   function setJudgment(statementId: string, value: boolean) {

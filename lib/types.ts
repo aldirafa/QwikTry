@@ -17,7 +17,9 @@ export interface Passage {
 interface BaseQuestion {
   id: string;
   number: number;
-  passageId: string;
+  passageId?: string;
+  context?: string[];
+  contextSource?: string;
   prompt: string;
   instruction: string;
 }
@@ -34,17 +36,9 @@ export interface MultiChoiceQuestion extends BaseQuestion {
   correctOptionIds: OptionId[];
 }
 
-export type JudgmentLabelKind = 'correct-incorrect' | 'true-false' | 'yes-no';
-
-export const JUDGMENT_LABELS: Record<JudgmentLabelKind, [string, string]> = {
-  'correct-incorrect': ['Correct', 'Incorrect'],
-  'true-false': ['True', 'False'],
-  'yes-no': ['Yes', 'No'],
-};
-
 export interface TableJudgmentQuestion extends BaseQuestion {
   type: 'table-judgment';
-  labelKind: JudgmentLabelKind;
+  labels: [string, string];
   statements: { id: string; text: string }[];
   correctJudgments: Record<string, boolean>;
 }
@@ -52,6 +46,8 @@ export interface TableJudgmentQuestion extends BaseQuestion {
 export type Question = SingleChoiceQuestion | MultiChoiceQuestion | TableJudgmentQuestion;
 
 export interface ExamConfig {
+  id: string;
+  subject: string;
   title: string;
   durationMinutes: number;
   passages: Passage[];

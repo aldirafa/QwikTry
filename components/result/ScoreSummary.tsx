@@ -1,18 +1,23 @@
 import type { ExamScore } from '@/lib/scoring';
-import type { StudentIdentity } from '@/lib/types';
+import type { ExamConfig, StudentIdentity } from '@/lib/types';
 
 export function ScoreSummary({
+  exam,
   identity,
   score,
   onStartNewTest,
 }: {
+  exam: ExamConfig;
   identity: StudentIdentity | null;
   score: ExamScore;
   onStartNewTest: () => void;
 }) {
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center">
-      <p className="text-sm text-slate-500">
+      <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
+        TKA {exam.subject} — {exam.title}
+      </p>
+      <p className="mt-1 text-sm text-slate-500">
         {identity?.name} &middot; {identity?.kelas}
       </p>
       <p className="mt-2 text-5xl font-bold text-slate-900">

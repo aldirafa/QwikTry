@@ -1,30 +1,34 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ExamConfig, Question } from '@/lib/types';
 import { isQuestionAnswered } from '@/lib/types';
+import { buildSteps } from '@/lib/exam-steps';
 import { useExamState } from '@/hooks/useExamState';
 import { Timer } from './Timer';
-import { PassageStep } from './PassageStep';
+import { StepView } from './StepView';
 import { QuestionNavGrid } from './QuestionNavGrid';
 
 export function ExamShell({ exam }: { exam: ExamConfig }) {
   const { identity, answers, setAnswer, submit } = useExamState();
+  const steps = useMemo(() => buildSteps(exam), [exam]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const pendingScrollRef = useRef<string | null>(null);
 
-  const currentPassage = exam.passages[currentIndex];
-  const questionsByPassage = (passageId: string) =>
-    exam.questions.filter((q) => q.passageId === passageId).sort((a, b) => a.number - b.number);
+  const currentStep = steps[currentIndex];
+  const currentQuestionIds = useMemo(
+    () => new Set(currentStep.questions.map((q) => q.id)),
+    [currentStep],
+  );
 
-  const isLastStep = currentIndex === exam.passages.length - 1;
+  const isLastStep = currentIndex === steps.length - 1;
   const unansweredCount = exam.questions.filter((q) => !isQuestionAnswered(q, answers[q.id])).length;
 
   function scrollToQuestion(id: string) {
     document.getElementById(`question-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
-  function goToPassageIndex(index: number) {
+  function goToStepIndex(index: number) {
     setCurrentIndex(index);
     requestAnimationFrame(() => {
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -32,16 +36,17 @@ export function ExamShell({ exam }: { exam: ExamConfig }) {
   }
 
   function handleJump(question: Question) {
-    const passageIndex = exam.passages.findIndex((p) => p.id === question.passageId);
-    if (passageIndex !== currentIndex) {
+    const stepIndex = steps.findIndex((step) => step.questions.some((q) => q.id === question.id));
+    if (stepIndex === -1) return;
+    if (stepIndex !== currentIndex) {
       pendingScrollRef.current = question.id;
-      setCurrentIndex(passageIndex);
+      setCurrentIndex(stepIndex);
     } else {
       scrollToQuestion(question.id);
     }
   }
 
-  // After the passage index changes because of a jump, scroll to the target question.
+  // After the step index changes because of a jump, scroll to the target question.
   useEffect(() => {
     if (!pendingScrollRef.current) return;
     const id = pendingScrollRef.current;
@@ -73,7 +78,7 @@ export function ExamShell({ exam }: { exam: ExamConfig }) {
           <QuestionNavGrid
             questions={exam.questions}
             answers={answers}
-            currentPassageId={currentPassage.id}
+            currentQuestionIds={currentQuestionIds}
             onJump={handleJump}
           />
         </div>
@@ -81,14 +86,9 @@ export function ExamShell({ exam }: { exam: ExamConfig }) {
 
       <main className="mx-auto max-w-5xl px-4 py-6">
         <p className="mb-3 text-sm font-medium text-slate-500">
-          Bacaan {currentIndex + 1} dari {exam.passages.length}
+          Bagian {currentIndex + 1} dari {steps.length}
         </p>
-        <PassageStep
-          passage={currentPassage}
-          questions={questionsByPassage(currentPassage.id)}
-          answers={answers}
-          onAnswerChange={setAnswer}
-        />
+        <StepView step={currentStep} answers={answers} onAnswerChange={setAnswer} />
       </main>
 
       <footer className="fixed inset-x-0 bottom-0 border-t border-slate-200 bg-white">
@@ -96,7 +96,7 @@ export function ExamShell({ exam }: { exam: ExamConfig }) {
           <button
             type="button"
             disabled={currentIndex === 0}
-            onClick={() => goToPassageIndex(currentIndex - 1)}
+            onClick={() => goToStepIndex(currentIndex - 1)}
             className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 disabled:opacity-40"
           >
             Sebelumnya
@@ -112,7 +112,7 @@ export function ExamShell({ exam }: { exam: ExamConfig }) {
           ) : (
             <button
               type="button"
-              onClick={() => goToPassageIndex(currentIndex + 1)}
+              onClick={() => goToStepIndex(currentIndex + 1)}
               className="rounded-lg bg-slate-900 px-5 py-2 text-sm font-semibold text-white hover:bg-slate-800"
             >
               Selanjutnya

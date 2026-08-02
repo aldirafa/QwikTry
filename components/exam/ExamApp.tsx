@@ -6,18 +6,18 @@ import { IdentityForm } from './IdentityForm';
 import { ExamShell } from './ExamShell';
 import { ResultScreen } from '../result/ResultScreen';
 
-function ExamAppInner({ exam }: { exam: ExamConfig }) {
-  const { phase } = useExamState();
+function ExamAppInner({ examPackages }: { examPackages: ExamConfig[] }) {
+  const { phase, activeExam } = useExamState();
 
-  if (phase === 'identity') return <IdentityForm exam={exam} />;
-  if (phase === 'in-progress') return <ExamShell exam={exam} />;
-  return <ResultScreen exam={exam} />;
+  if (phase === 'in-progress' && activeExam) return <ExamShell exam={activeExam} />;
+  if (phase === 'submitted' && activeExam) return <ResultScreen exam={activeExam} />;
+  return <IdentityForm examPackages={examPackages} />;
 }
 
-export function ExamApp({ exam }: { exam: ExamConfig }) {
+export function ExamApp({ examPackages }: { examPackages: ExamConfig[] }) {
   return (
-    <ExamStateProvider exam={exam}>
-      <ExamAppInner exam={exam} />
+    <ExamStateProvider examPackages={examPackages}>
+      <ExamAppInner examPackages={examPackages} />
     </ExamStateProvider>
   );
 }

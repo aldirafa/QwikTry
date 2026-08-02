@@ -16,10 +16,11 @@ import { clearState, loadState, saveState } from '@/lib/storage';
 
 interface ExamStateValue {
   phase: ExamPhase;
+  activeExam: ExamConfig | null;
   identity: StudentIdentity | null;
   answers: AnswerMap;
   examEndAt: number | null;
-  startExam: (identity: StudentIdentity) => void;
+  startExam: (examId: string, identity: StudentIdentity) => void;
   setAnswer: (questionId: string, answer: Answer) => void;
   submit: () => void;
   startNewTest: () => void;
@@ -27,47 +28,71 @@ interface ExamStateValue {
 
 const ExamStateContext = createContext<ExamStateValue | null>(null);
 
-export function ExamStateProvider({ exam, children }: { exam: ExamConfig; children: ReactNode }) {
+export function ExamStateProvider({
+  examPackages,
+  children,
+}: {
+  examPackages: ExamConfig[];
+  children: ReactNode;
+}) {
   const [phase, setPhase] = useState<ExamPhase>('identity');
+  const [examId, setExamId] = useState<string | null>(null);
   const [identity, setIdentity] = useState<StudentIdentity | null>(null);
   const [answers, setAnswers] = useState<AnswerMap>({});
   const [examEndAt, setExamEndAt] = useState<number | null>(null);
   const hasSubmittedRef = useRef(false);
   const hydratedRef = useRef(false);
 
+  const activeExam = useMemo(
+    () => examPackages.find((exam) => exam.id === examId) ?? null,
+    [examPackages, examId],
+  );
+
   // Hydrate from localStorage on mount (client-only).
   useEffect(() => {
     const persisted = loadState();
     if (persisted) {
       const isExpired = persisted.examEndAt !== null && persisted.examEndAt <= Date.now();
+      const examStillExists = persisted.examId
+        ? examPackages.some((exam) => exam.id === persisted.examId)
+        : false;
       const resolvedPhase: ExamPhase =
-        persisted.phase === 'in-progress' && isExpired ? 'submitted' : persisted.phase;
+        !examStillExists && persisted.phase !== 'identity'
+          ? 'identity'
+          : persisted.phase === 'in-progress' && isExpired
+            ? 'submitted'
+            : persisted.phase;
       setPhase(resolvedPhase);
+      setExamId(examStillExists ? persisted.examId : null);
       setIdentity(persisted.identity);
       setAnswers(persisted.answers);
       setExamEndAt(persisted.examEndAt);
       hasSubmittedRef.current = resolvedPhase === 'submitted';
     }
     hydratedRef.current = true;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Persist on every change (skip the very first render before hydration runs).
   useEffect(() => {
     if (!hydratedRef.current) return;
-    saveState({ version: 1, phase, identity, answers, examEndAt });
-  }, [phase, identity, answers, examEndAt]);
+    saveState({ version: 1, phase, examId, identity, answers, examEndAt });
+  }, [phase, examId, identity, answers, examEndAt]);
 
   const startExam = useCallback(
-    (newIdentity: StudentIdentity) => {
+    (newExamId: string, newIdentity: StudentIdentity) => {
+      const exam = examPackages.find((e) => e.id === newExamId);
+      if (!exam) return;
       const initialAnswers: AnswerMap = {};
       for (const q of exam.questions) initialAnswers[q.id] = emptyAnswerFor(q);
       hasSubmittedRef.current = false;
+      setExamId(newExamId);
       setIdentity(newIdentity);
       setAnswers(initialAnswers);
       setExamEndAt(Date.now() + exam.durationMinutes * 60_000);
       setPhase('in-progress');
     },
-    [exam],
+    [examPackages],
   );
 
   const setAnswer = useCallback((questionId: string, answer: Answer) => {
@@ -84,14 +109,25 @@ export function ExamStateProvider({ exam, children }: { exam: ExamConfig; childr
     clearState();
     hasSubmittedRef.current = false;
     setPhase('identity');
+    setExamId(null);
     setIdentity(null);
     setAnswers({});
     setExamEndAt(null);
   }, []);
 
   const value = useMemo(
-    () => ({ phase, identity, answers, examEndAt, startExam, setAnswer, submit, startNewTest }),
-    [phase, identity, answers, examEndAt, startExam, setAnswer, submit, startNewTest],
+    () => ({
+      phase,
+      activeExam,
+      identity,
+      answers,
+      examEndAt,
+      startExam,
+      setAnswer,
+      submit,
+      startNewTest,
+    }),
+    [phase, activeExam, identity, answers, examEndAt, startExam, setAnswer, submit, startNewTest],
   );
 
   return <ExamStateContext.Provider value={value}>{children}</ExamStateContext.Provider>;

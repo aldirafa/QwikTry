@@ -5,6 +5,7 @@ const STORAGE_KEY = 'cbt-exam-state-v1';
 export interface PersistedState {
   version: 1;
   phase: ExamPhase;
+  examId: string | null;
   identity: StudentIdentity | null;
   answers: AnswerMap;
   examEndAt: number | null;

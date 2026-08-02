@@ -1,4 +1,3 @@
-import { JUDGMENT_LABELS } from '@/lib/types';
 import type { QuestionResult } from '@/lib/scoring';
 
 function Badge({ correct }: { correct: boolean }) {
@@ -93,7 +92,7 @@ export function QuestionReviewItem({ result }: { result: QuestionResult }) {
             </thead>
             <tbody>
               {question.statements.map((statement, index) => {
-                const [positiveLabel, negativeLabel] = JUDGMENT_LABELS[question.labelKind];
+                const [positiveLabel, negativeLabel] = question.labels;
                 const studentValue =
                   answer?.type === 'table-judgment' ? (answer.judgments[statement.id] ?? null) : null;
                 const correctValue = question.correctJudgments[statement.id];
