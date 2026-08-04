@@ -1,4 +1,4 @@
-export type OptionId = 'A' | 'B' | 'C' | 'D' | 'E';
+export type OptionId = string;
 
 export interface PassageImage {
   src: string;

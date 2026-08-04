@@ -31,10 +31,12 @@ export function StepView({
 
   return (
     <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
-      <div className="lg:sticky lg:top-24">
+      <div className="lg:sticky lg:top-24 lg:max-h-[calc(100vh-10rem)] lg:overflow-y-auto lg:pr-2">
         <PassageView passage={step.passage} />
       </div>
-      <div className="space-y-4">{questionList}</div>
+      <div className="space-y-4 lg:sticky lg:top-24 lg:max-h-[calc(100vh-10rem)] lg:overflow-y-auto lg:pr-2">
+        {questionList}
+      </div>
     </div>
   );
 }
