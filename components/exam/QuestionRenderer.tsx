@@ -1,4 +1,5 @@
 import type { Answer, Question } from '@/lib/types';
+import { Markdown } from '@/components/Markdown';
 import { SingleChoiceQuestion } from './SingleChoiceQuestion';
 import { MultiChoiceQuestion } from './MultiChoiceQuestion';
 import { TableJudgmentQuestion } from './TableJudgmentQuestion';
@@ -17,16 +18,18 @@ export function QuestionRenderer({
       <div className="mb-3">
         <span className="text-sm font-semibold text-slate-500">Soal {question.number}</span>
         {question.context && (
-          <div className="mt-2 space-y-2 rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm italic text-slate-600">
+          <div className="my-4 space-y-4 rounded-lg border border-slate-200 bg-slate-50 p-3 italic text-slate-600">
             {question.context.map((paragraph, index) => (
-              <p key={index}>{paragraph}</p>
+              <Markdown key={index}>{paragraph}</Markdown>
             ))}
             {question.contextSource && (
               <p className="text-xs not-italic text-slate-400">Sumber: {question.contextSource}</p>
             )}
           </div>
         )}
-        <p className="mt-2 font-medium text-slate-900">{question.prompt}</p>
+        <div className="mt-2 font-medium text-slate-900">
+          <Markdown>{question.prompt}</Markdown>
+        </div>
         <p className="mt-0.5 text-xs italic text-slate-400">{question.instruction}</p>
       </div>
       {question.type === 'single' && (

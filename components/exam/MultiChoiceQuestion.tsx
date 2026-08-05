@@ -1,4 +1,5 @@
 import type { Answer, MultiChoiceQuestion as MultiChoiceQuestionType } from '@/lib/types';
+import { Markdown } from '@/components/Markdown';
 
 export function MultiChoiceQuestion({
   question,
@@ -38,7 +39,8 @@ export function MultiChoiceQuestion({
               onChange={() => toggle(option.id)}
             />
             <span>
-              <span className="font-semibold">{option.id}.</span> {option.text}
+              <span className="font-semibold">{option.id}.</span>{' '}
+              <Markdown inline>{option.text}</Markdown>
             </span>
           </label>
         );

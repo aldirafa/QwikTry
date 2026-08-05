@@ -21,10 +21,13 @@ export function ScoreSummary({
         {identity?.name} &middot; {identity?.kelas}
       </p>
       <p className="mt-2 text-5xl font-bold text-slate-900">
-        {score.correctCount}
-        <span className="text-2xl font-medium text-slate-400">/{score.total}</span>
+        {score.earnedPoints}
+        <span className="text-2xl font-medium text-slate-400">/{score.totalPoints}</span>
       </p>
       <p className="mt-1 text-sm font-medium text-slate-500">{score.percent}% benar</p>
+      <p className="mt-1 text-xs text-slate-400">
+        Poin MCMA dan tabel dihitung sebagian (partial credit) sesuai jumlah pernyataan/opsi yang benar.
+      </p>
       <p className="mt-4 text-xs text-slate-400">
         Kunci jawaban ditampilkan di bawah. Pembahasan akan disampaikan langsung oleh guru di kelas.
       </p>

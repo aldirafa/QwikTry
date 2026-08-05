@@ -1,4 +1,5 @@
 import type { Passage } from '@/lib/types';
+import { Markdown } from '@/components/Markdown';
 
 export function PassageView({ passage }: { passage: Passage }) {
   return (
@@ -21,7 +22,7 @@ export function PassageView({ passage }: { passage: Passage }) {
       )}
       <div className="mt-4 space-y-3 text-sm leading-relaxed text-slate-700">
         {passage.paragraphs.map((paragraph, index) => (
-          <p key={index}>{paragraph}</p>
+          <Markdown key={index}>{paragraph}</Markdown>
         ))}
       </div>
       {passage.source && (

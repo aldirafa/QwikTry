@@ -3,8 +3,8 @@ import { proximaNova } from "@/lib/font";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "TKA English CBT",
-  description: "Tes membaca bahasa Inggris berbasis komputer",
+  title: "Aplikasi CBT Latihan TKA",
+  description: "Latihan TKA dengan CBT custom agar lebih siap menghadapi TKA di hari-H!",
 };
 
 export default function RootLayout({

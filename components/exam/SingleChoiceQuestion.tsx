@@ -1,4 +1,5 @@
 import type { Answer, SingleChoiceQuestion as SingleChoiceQuestionType } from '@/lib/types';
+import { Markdown } from '@/components/Markdown';
 
 export function SingleChoiceQuestion({
   question,
@@ -16,11 +17,10 @@ export function SingleChoiceQuestion({
         return (
           <label
             key={option.id}
-            className={`flex cursor-pointer items-start gap-3 rounded-lg border px-3 py-2.5 text-sm transition ${
-              checked
+            className={`flex cursor-pointer items-start gap-3 rounded-lg border px-3 py-2.5 text-sm transition ${checked
                 ? 'border-slate-900 bg-slate-50 ring-1 ring-slate-900'
                 : 'border-slate-200 hover:border-slate-300'
-            }`}
+              }`}
           >
             <input
               type="radio"
@@ -30,7 +30,8 @@ export function SingleChoiceQuestion({
               onChange={() => onChange({ type: 'single', selectedOptionId: option.id })}
             />
             <span>
-              <span className="font-semibold">{option.id}.</span> {option.text}
+              <span className="font-semibold">{option.id}.</span>{' '}
+              <Markdown inline>{option.text}</Markdown>
             </span>
           </label>
         );
