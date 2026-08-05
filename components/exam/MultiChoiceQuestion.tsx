@@ -1,15 +1,23 @@
+import { useMemo } from 'react';
 import type { Answer, MultiChoiceQuestion as MultiChoiceQuestionType } from '@/lib/types';
 import { Markdown } from '@/components/Markdown';
+import { ALPHABET, shuffleForQuestion } from '@/lib/shuffle';
 
 export function MultiChoiceQuestion({
   question,
   answer,
   onChange,
+  shuffleSeed,
 }: {
   question: MultiChoiceQuestionType;
   answer: Extract<Answer, { type: 'mcma' }> | undefined;
   onChange: (answer: Answer) => void;
+  shuffleSeed: number;
 }) {
+  const options = useMemo(
+    () => shuffleForQuestion(question.options, shuffleSeed, question.id),
+    [question, shuffleSeed],
+  );
   const selectedIds = answer?.selectedOptionIds ?? [];
 
   function toggle(optionId: (typeof question.options)[number]['id']) {
@@ -21,7 +29,7 @@ export function MultiChoiceQuestion({
 
   return (
     <div className="space-y-2">
-      {question.options.map((option) => {
+      {options.map((option, index) => {
         const checked = selectedIds.includes(option.id);
         return (
           <label
@@ -39,7 +47,7 @@ export function MultiChoiceQuestion({
               onChange={() => toggle(option.id)}
             />
             <span>
-              <span className="font-semibold">{option.id}.</span>{' '}
+              <span className="font-semibold">{ALPHABET[index]}.</span>{' '}
               <Markdown inline>{option.text}</Markdown>
             </span>
           </label>

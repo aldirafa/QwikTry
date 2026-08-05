@@ -10,7 +10,7 @@ import { StepView } from './StepView';
 import { QuestionNavGrid } from './QuestionNavGrid';
 
 export function ExamShell({ exam }: { exam: ExamConfig }) {
-  const { identity, answers, setAnswer, submit } = useExamState();
+  const { identity, answers, setAnswer, submit, shuffleSeed } = useExamState();
   const steps = useMemo(() => buildSteps(exam), [exam]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const pendingScrollRef = useRef<string | null>(null);
@@ -88,7 +88,12 @@ export function ExamShell({ exam }: { exam: ExamConfig }) {
         <p className="mb-3 text-sm font-medium text-slate-500">
           Bagian {currentIndex + 1} dari {steps.length}
         </p>
-        <StepView step={currentStep} answers={answers} onAnswerChange={setAnswer} />
+        <StepView
+          step={currentStep}
+          answers={answers}
+          onAnswerChange={setAnswer}
+          shuffleSeed={shuffleSeed}
+        />
       </main>
 
       <footer className="fixed inset-x-0 bottom-0 border-t border-slate-200 bg-white">

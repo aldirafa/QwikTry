@@ -1,5 +1,7 @@
+import { useMemo } from 'react';
 import type { QuestionResult } from '@/lib/scoring';
 import { Markdown } from '@/components/Markdown';
+import { ALPHABET, shuffleForQuestion } from '@/lib/shuffle';
 
 function Badge({ points, maxPoints }: { points: number; maxPoints: number }) {
   const label = points <= 0 ? 'Salah' : points >= maxPoints ? 'Benar' : 'Sebagian Benar';
@@ -16,8 +18,28 @@ function Badge({ points, maxPoints }: { points: number; maxPoints: number }) {
   );
 }
 
-export function QuestionReviewItem({ result }: { result: QuestionResult }) {
+export function QuestionReviewItem({
+  result,
+  shuffleSeed,
+}: {
+  result: QuestionResult;
+  shuffleSeed: number;
+}) {
   const { question, answer, points, maxPoints } = result;
+  const shuffledOptions = useMemo(
+    () =>
+      question.type === 'single' || question.type === 'mcma'
+        ? shuffleForQuestion(question.options, shuffleSeed, question.id)
+        : [],
+    [question, shuffleSeed],
+  );
+  const shuffledStatements = useMemo(
+    () =>
+      question.type === 'table-judgment'
+        ? shuffleForQuestion(question.statements, shuffleSeed, question.id)
+        : [],
+    [question, shuffleSeed],
+  );
 
   return (
     <div className="rounded-xl border border-slate-200 bg-white p-4">
@@ -33,7 +55,7 @@ export function QuestionReviewItem({ result }: { result: QuestionResult }) {
 
       {question.type === 'single' && (
         <ul className="mt-3 space-y-1.5 text-sm">
-          {question.options.map((option) => {
+          {shuffledOptions.map((option, index) => {
             const isCorrectOption = option.id === question.correctOptionId;
             const isStudentPick = answer?.type === 'single' && answer.selectedOptionId === option.id;
             return (
@@ -47,7 +69,7 @@ export function QuestionReviewItem({ result }: { result: QuestionResult }) {
                       : 'border-slate-200'
                 }`}
               >
-                <span className="font-semibold">{option.id}.</span>{' '}
+                <span className="font-semibold">{ALPHABET[index]}.</span>{' '}
                 <Markdown inline>{option.text}</Markdown>
                 {isCorrectOption && <span className="ml-2 text-xs text-emerald-700">(kunci jawaban)</span>}
                 {isStudentPick && !isCorrectOption && (
@@ -61,7 +83,7 @@ export function QuestionReviewItem({ result }: { result: QuestionResult }) {
 
       {question.type === 'mcma' && (
         <ul className="mt-3 space-y-1.5 text-sm">
-          {question.options.map((option) => {
+          {shuffledOptions.map((option, index) => {
             const isCorrectOption = question.correctOptionIds.includes(option.id);
             const isStudentPick =
               answer?.type === 'mcma' && answer.selectedOptionIds.includes(option.id);
@@ -76,7 +98,7 @@ export function QuestionReviewItem({ result }: { result: QuestionResult }) {
                       : 'border-slate-200'
                 }`}
               >
-                <span className="font-semibold">{option.id}.</span>{' '}
+                <span className="font-semibold">{ALPHABET[index]}.</span>{' '}
                 <Markdown inline>{option.text}</Markdown>
                 {isCorrectOption && <span className="ml-2 text-xs text-emerald-700">(kunci jawaban)</span>}
                 {isStudentPick && !isCorrectOption && (
@@ -99,7 +121,7 @@ export function QuestionReviewItem({ result }: { result: QuestionResult }) {
               </tr>
             </thead>
             <tbody>
-              {question.statements.map((statement, index) => {
+              {shuffledStatements.map((statement, index) => {
                 const [positiveLabel, negativeLabel] = question.labels;
                 const studentValue =
                   answer?.type === 'table-judgment' ? (answer.judgments[statement.id] ?? null) : null;

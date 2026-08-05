@@ -1,15 +1,23 @@
+import { useMemo } from 'react';
 import type { Answer, TableJudgmentQuestion as TableJudgmentQuestionType } from '@/lib/types';
 import { Markdown } from '@/components/Markdown';
+import { shuffleForQuestion } from '@/lib/shuffle';
 
 export function TableJudgmentQuestion({
   question,
   answer,
   onChange,
+  shuffleSeed,
 }: {
   question: TableJudgmentQuestionType;
   answer: Extract<Answer, { type: 'table-judgment' }> | undefined;
   onChange: (answer: Answer) => void;
+  shuffleSeed: number;
 }) {
+  const statements = useMemo(
+    () => shuffleForQuestion(question.statements, shuffleSeed, question.id),
+    [question, shuffleSeed],
+  );
   const [positiveLabel, negativeLabel] = question.labels;
   const judgments = answer?.judgments ?? {};
 
@@ -28,7 +36,7 @@ export function TableJudgmentQuestion({
           </tr>
         </thead>
         <tbody>
-          {question.statements.map((statement, index) => {
+          {statements.map((statement, index) => {
             const value = judgments[statement.id] ?? null;
             return (
               <tr key={statement.id} className={index % 2 === 1 ? 'bg-slate-50/50' : undefined}>

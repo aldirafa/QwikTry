@@ -9,6 +9,7 @@ export interface PersistedState {
   identity: StudentIdentity | null;
   answers: AnswerMap;
   examEndAt: number | null;
+  shuffleSeed: number | null;
 }
 
 export function loadState(): PersistedState | null {

@@ -7,7 +7,7 @@ import { ScoreSummary } from './ScoreSummary';
 import { QuestionReviewItem } from './QuestionReviewItem';
 
 export function ResultScreen({ exam }: { exam: ExamConfig }) {
-  const { identity, answers, startNewTest } = useExamState();
+  const { identity, answers, startNewTest, shuffleSeed } = useExamState();
   const score = scoreExam(exam.questions, answers);
 
   return (
@@ -16,7 +16,7 @@ export function ResultScreen({ exam }: { exam: ExamConfig }) {
         <ScoreSummary exam={exam} identity={identity} score={score} onStartNewTest={startNewTest} />
         <div className="space-y-3">
           {score.results.map((result) => (
-            <QuestionReviewItem key={result.question.id} result={result} />
+            <QuestionReviewItem key={result.question.id} result={result} shuffleSeed={shuffleSeed} />
           ))}
         </div>
       </div>

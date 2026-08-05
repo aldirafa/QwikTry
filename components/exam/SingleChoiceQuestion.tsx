@@ -1,18 +1,27 @@
+import { useMemo } from 'react';
 import type { Answer, SingleChoiceQuestion as SingleChoiceQuestionType } from '@/lib/types';
 import { Markdown } from '@/components/Markdown';
+import { ALPHABET, shuffleForQuestion } from '@/lib/shuffle';
 
 export function SingleChoiceQuestion({
   question,
   answer,
   onChange,
+  shuffleSeed,
 }: {
   question: SingleChoiceQuestionType;
   answer: Extract<Answer, { type: 'single' }> | undefined;
   onChange: (answer: Answer) => void;
+  shuffleSeed: number;
 }) {
+  const options = useMemo(
+    () => shuffleForQuestion(question.options, shuffleSeed, question.id),
+    [question, shuffleSeed],
+  );
+
   return (
     <div className="space-y-2" role="radiogroup" aria-label={question.prompt}>
-      {question.options.map((option) => {
+      {options.map((option, index) => {
         const checked = answer?.selectedOptionId === option.id;
         return (
           <label
@@ -30,7 +39,7 @@ export function SingleChoiceQuestion({
               onChange={() => onChange({ type: 'single', selectedOptionId: option.id })}
             />
             <span>
-              <span className="font-semibold">{option.id}.</span>{' '}
+              <span className="font-semibold">{ALPHABET[index]}.</span>{' '}
               <Markdown inline>{option.text}</Markdown>
             </span>
           </label>

@@ -7,10 +7,12 @@ export function StepView({
   step,
   answers,
   onAnswerChange,
+  shuffleSeed,
 }: {
   step: ExamStep;
   answers: AnswerMap;
   onAnswerChange: (questionId: string, answer: Answer) => void;
+  shuffleSeed: number;
 }) {
   const questionList = (
     <>
@@ -20,6 +22,7 @@ export function StepView({
           question={question}
           answer={answers[question.id]}
           onChange={(answer) => onAnswerChange(question.id, answer)}
+          shuffleSeed={shuffleSeed}
         />
       ))}
     </>

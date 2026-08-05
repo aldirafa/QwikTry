@@ -8,10 +8,12 @@ export function QuestionRenderer({
   question,
   answer,
   onChange,
+  shuffleSeed,
 }: {
   question: Question;
   answer: Answer | undefined;
   onChange: (answer: Answer) => void;
+  shuffleSeed: number;
 }) {
   return (
     <div id={`question-${question.id}`} className="scroll-mt-24 rounded-xl border border-slate-200 bg-white p-4">
@@ -37,6 +39,7 @@ export function QuestionRenderer({
           question={question}
           answer={answer?.type === 'single' ? answer : undefined}
           onChange={onChange}
+          shuffleSeed={shuffleSeed}
         />
       )}
       {question.type === 'mcma' && (
@@ -44,6 +47,7 @@ export function QuestionRenderer({
           question={question}
           answer={answer?.type === 'mcma' ? answer : undefined}
           onChange={onChange}
+          shuffleSeed={shuffleSeed}
         />
       )}
       {question.type === 'table-judgment' && (
@@ -51,6 +55,7 @@ export function QuestionRenderer({
           question={question}
           answer={answer?.type === 'table-judgment' ? answer : undefined}
           onChange={onChange}
+          shuffleSeed={shuffleSeed}
         />
       )}
     </div>
