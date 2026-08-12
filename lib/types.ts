@@ -28,6 +28,7 @@ export interface SingleChoiceQuestion extends BaseQuestion {
   type: 'single';
   options: { id: OptionId; text: string }[];
   correctOptionId: OptionId;
+  points?: number;
 }
 
 export interface MultiChoiceQuestion extends BaseQuestion {

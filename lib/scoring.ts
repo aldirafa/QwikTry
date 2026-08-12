@@ -9,8 +9,9 @@ function scoreSingle(
   question: Extract<Question, { type: 'single' }>,
   answer?: Extract<Answer, { type: 'single' }>,
 ): PointResult {
+  const maxPoints = question.points ?? 1;
   const correct = answer?.selectedOptionId === question.correctOptionId;
-  return { points: correct ? 1 : 0, maxPoints: 1 };
+  return { points: correct ? maxPoints : 0, maxPoints };
 }
 
 // Rights-minus-wrongs partial credit: each correctly selected option earns a
