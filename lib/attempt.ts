@@ -82,7 +82,6 @@ export function answeredCount(attempt: Attempt, exam: Exam): number {
 export function formatClock(ms: number): string {
   const seconds = Math.max(0, Math.ceil(ms / 1000));
   const pad = (n: number) => String(n).padStart(2, '0');
-  const hours = Math.floor(seconds / 3600);
   const rest = `${pad(Math.floor((seconds % 3600) / 60))}:${pad(seconds % 60)}`;
-  return hours > 0 ? `${hours}:${rest}` : rest;
+  return seconds >= 3600 ? `${pad(Math.floor(seconds / 3600))}:${rest}` : rest;
 }

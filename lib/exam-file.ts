@@ -17,11 +17,13 @@ const isOptionalText = (v: unknown) => v === undefined || isText(v);
 const isChoices = (v: unknown) => Array.isArray(v) && v.every((c) => isObject(c) && isText(c.id) && isText(c.text));
 const isTexts = (v: unknown) => Array.isArray(v) && v.every(isText);
 
+// Gambar hanya boleh tertanam di berkas, supaya HP peserta tidak memuat alamat luar.
+const hasSafeImage = (v: Json) =>
+  isOptionalText(v.imageAlt) && (v.image === undefined || (isText(v.image) && SAFE_IMAGE.test(v.image)));
+
 function isQuestion(v: unknown): v is Question {
   if (!isObject(v) || !isText(v.id) || !isText(v.prompt) || typeof v.points !== 'number') return false;
-  if (![v.passageId, v.explanation, v.imageAlt].every(isOptionalText)) return false;
-  // Gambar hanya boleh tertanam di berkas, supaya HP peserta tidak memuat alamat luar.
-  if (v.image !== undefined && !(isText(v.image) && SAFE_IMAGE.test(v.image))) return false;
+  if (![v.passageId, v.explanation].every(isOptionalText) || !hasSafeImage(v)) return false;
   switch (v.type) {
     case 'single':
       return isChoices(v.options) && isText(v.correctId);
@@ -48,7 +50,7 @@ function isExam(v: unknown): v is Exam {
     isText(v.subject) &&
     [v.shuffleOptions, v.partialCredit, v.showReview].every((flag) => typeof flag === 'boolean') &&
     Array.isArray(v.passages) &&
-    v.passages.every((p) => isObject(p) && isText(p.id) && isText(p.title) && isText(p.body) && isOptionalText(p.source)) &&
+    v.passages.every((p) => isObject(p) && isText(p.id) && isText(p.title) && isText(p.body) && isOptionalText(p.source) && hasSafeImage(p)) &&
     Array.isArray(v.sections) &&
     v.sections.length > 0 &&
     v.sections.every(

@@ -133,6 +133,9 @@ describe('berkas dan ekspor', () => {
     const exam = structuredClone(tkaExam);
     exam.sections[0].questions[0].image = 'https://contoh.id/pelacak.png';
     expect(() => parseExamFile(serializeExam(exam))).toThrow();
+    const other = structuredClone(tkaExam);
+    other.passages[0].image = 'https://contoh.id/pelacak.png';
+    expect(() => parseExamFile(serializeExam(other))).toThrow();
   });
 
   test('CSV mencegah nama dijalankan sebagai rumus', () => {

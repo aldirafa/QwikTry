@@ -19,7 +19,7 @@ Guru SMA bisa menyiapkan latihan bergaya TKA dan SNBT sendiri, lalu siswa menger
 - [x] Tempel soal dari Word tanpa AI
 - [x] Tes otomatis dan CI
 - [x] Wiki terbit otomatis dari `docs/wiki`
-- [ ] Hapus font komersial dari riwayat git
+- [x] Hapus font komersial dari riwayat git
 - [ ] Pasang demo di Vercel
 - [ ] Coba demo di beberapa HP Android dan iPhone asli
 
@@ -65,6 +65,18 @@ Guru SMA bisa menyiapkan latihan bergaya TKA dan SNBT sendiri, lalu siswa menger
 | Nilai soal kompleks | Sebagian nilai, pilihan salah mengurangi | Bisa dimatikan per ujian |
 | AI | Pilihan, bukan syarat. Key disimpan terenkripsi di server | Guru tanpa key tetap bisa memakai semuanya |
 | Layar HP | Teks dan soal dibagi atas-bawah dengan pembatas yang bisa digeser | Peserta tidak perlu bolak-balik antara teks dan soal |
+
+### Yang sengaja berbeda dari simulasi resmi
+
+Pembandingnya simulasi TKA Pusmendik, Desember 2026.
+
+| Aplikasi resmi | QwikTry | Alasan |
+| --- | --- | --- |
+| Username, password, lalu tanggal lahir | Nomor peserta dan token | Tanggal lahir anak tidak perlu disimpan |
+| Token tampil di layar peserta (khusus simulasi) | Token hanya diketahui guru dan pengawas | Sama seperti ujian sungguhan |
+| Gambar besar terpotong dan harus digulir | Gambar tampil utuh, ketuk untuk memperbesar | Grafik langsung terbaca, terutama di HP |
+| Tombol Informasi Soal | Tidak ada | Isinya kosong di soal yang diperiksa |
+| Penutup langsung meminta konfirmasi | Menampilkan jumlah soal kosong dan ragu-ragu dulu | Mencegah selesai terlalu cepat |
 
 ## Risiko yang dipantau
 

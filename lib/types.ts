@@ -6,13 +6,16 @@ export interface Choice {
   text: RichText;
 }
 
-interface BaseQuestion {
+export interface WithImage {
+  /** Data URL, atau gambar bawaan demo. */
+  image?: string;
+  imageAlt?: string;
+}
+
+interface BaseQuestion extends WithImage {
   id: string;
   passageId?: string;
   prompt: RichText;
-  /** URL atau data URL gambar pendukung. */
-  image?: string;
-  imageAlt?: string;
   points: number;
   explanation?: RichText;
 }
@@ -48,7 +51,7 @@ export interface ShortQuestion extends BaseQuestion {
 export type Question = SingleQuestion | MultiQuestion | JudgmentQuestion | ShortQuestion;
 export type QuestionType = Question['type'];
 
-export interface Passage {
+export interface Passage extends WithImage {
   id: string;
   title: string;
   body: RichText;

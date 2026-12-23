@@ -49,7 +49,8 @@ export function JoinForm({ initialNumber, initialToken }: { initialNumber: strin
                 ['Ujian', seat.session.exam.title],
                 ['Sesi', seat.session.name],
                 ['Jumlah soal', String(allQuestions(seat.session.exam).length)],
-                ['Waktu', `${totalMinutes(seat.session.exam)} menit`],
+                ['Status', seat.resuming ? 'Lanjutan' : 'Tes baru'],
+                ['Alokasi waktu', `${totalMinutes(seat.session.exam)} menit`],
               ].map(([label, value]) => (
                 <div key={label} className="grid grid-cols-[7.5rem_1fr] gap-3 py-2">
                   <dt className="text-soft">{label}</dt>

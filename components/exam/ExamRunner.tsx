@@ -12,6 +12,7 @@ import { QuestionView } from './QuestionView';
 import { SplitPane } from './SplitPane';
 
 const TEXT_SIZES = [16, 18, 21];
+const SIZE_NAMES = ['Kecil', 'Sedang', 'Besar'];
 const HEARTBEAT = 5_000;
 
 /** Catat kehadiran peserta: detak berkala, dan setiap kali halaman ujian ditinggalkan. */
@@ -105,11 +106,26 @@ export function ExamRunner({ session, attempt }: { session: ExamSession; attempt
             {exam.sections.length > 1 ? `Subtes ${attempt.sectionIndex + 1} dari ${exam.sections.length}` : participant.name}
           </p>
         </div>
+        <div role="group" aria-label="Ukuran huruf soal" className="ml-auto hidden items-center sm:flex">
+          {TEXT_SIZES.map((size, i) => (
+            <button
+              key={size}
+              type="button"
+              aria-label={SIZE_NAMES[i]}
+              aria-pressed={textSize === i}
+              onClick={() => setTextSize(i)}
+              style={{ fontSize: size }}
+              className={`grid size-11 place-items-center rounded-lg font-semibold ${textSize === i ? 'bg-canvas' : 'text-soft hover:text-ink'}`}
+            >
+              A
+            </button>
+          ))}
+        </div>
         <button
           type="button"
           onClick={() => setTextSize((value) => (value + 1) % TEXT_SIZES.length)}
-          aria-label={`Ukuran huruf ${['kecil', 'sedang', 'besar'][textSize]}. Ketuk untuk mengganti.`}
-          className="ml-auto grid size-11 shrink-0 place-items-center rounded-lg border border-line font-semibold hover:border-ink/40"
+          aria-label={`Ukuran huruf ${SIZE_NAMES[textSize].toLowerCase()}. Ketuk untuk mengganti.`}
+          className="ml-auto grid size-11 shrink-0 sm:hidden place-items-center rounded-lg border border-line font-semibold hover:border-ink/40"
         >
           <span aria-hidden="true">
             <span className="text-sm">A</span>
@@ -121,6 +137,7 @@ export function ExamRunner({ session, attempt }: { session: ExamSession; attempt
           aria-label="Sisa waktu"
           className={`shrink-0 rounded-lg px-2.5 py-1.5 font-display text-lg font-bold tabular-nums ${remaining < 60_000 ? 'bg-rose text-white' : 'bg-canvas'}`}
         >
+          <span className="mr-2 hidden font-sans text-sm font-normal md:inline">Sisa waktu</span>
           {formatClock(remaining)}
         </p>
         <Button onClick={() => setPanel('list')} className="shrink-0 px-3" aria-label="Daftar soal">
@@ -149,7 +166,8 @@ export function ExamRunner({ session, attempt }: { session: ExamSession; attempt
 
       <footer className="grid shrink-0 grid-cols-3 gap-2 border-t border-line bg-white px-3 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:px-5">
         <Button onClick={() => goTo(index - 1)} disabled={index === 0} className="justify-self-start px-3 max-sm:w-full">
-          Sebelumnya
+          <span className="sm:hidden">Sebelumnya</span>
+          <span className="max-sm:hidden">Soal sebelumnya</span>
         </Button>
         <label
           className={`flex min-h-11 items-center justify-center gap-1.5 rounded-lg border-2 px-1 font-semibold whitespace-nowrap max-sm:text-[0.95rem] has-focus-visible:outline-3 has-focus-visible:outline-active sm:justify-self-center sm:px-5 ${
@@ -171,7 +189,8 @@ export function ExamRunner({ session, attempt }: { session: ExamSession; attempt
         </label>
         {index < questions.length - 1 ? (
           <Button tone="ink" onClick={() => goTo(index + 1)} className="justify-self-end px-3 max-sm:w-full">
-            Selanjutnya
+            <span className="sm:hidden">Berikutnya</span>
+            <span className="max-sm:hidden">Soal berikutnya</span>
           </Button>
         ) : (
           <Button tone="primary" onClick={() => setPanel('finish')} className="justify-self-end px-3 max-sm:w-full">

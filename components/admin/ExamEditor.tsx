@@ -7,6 +7,7 @@ import { Button, ButtonLink, Dialog, Field, inputClass } from '@/components/ui';
 import { saveExam } from '@/lib/demo/store';
 import { allQuestions, blankQuestion, examProblems, newId, QUESTION_TYPES } from '@/lib/exam';
 import type { Answer, Exam, Passage, Question, Section } from '@/lib/types';
+import { ImageField } from './ImageField';
 import { PasteDialog } from './PasteDialog';
 import { QuestionForm } from './QuestionForm';
 import { SessionDialog } from './SessionDialog';
@@ -241,6 +242,7 @@ export function ExamEditor({ exam }: { exam: Exam }) {
             <Field label="Isi" hint="Pisahkan paragraf dengan satu baris kosong. Tabel dan rumus didukung.">
               <textarea rows={12} value={passage.body} onChange={(e) => changePassage(passage.id, { body: e.target.value })} className={inputClass} />
             </Field>
+            <ImageField value={passage} onChange={({ image, imageAlt }) => changePassage(passage.id, { image, imageAlt })} />
             <Field label="Sumber" hint="Cantumkan sumber, dan pastikan teksnya boleh dipakai.">
               <input value={passage.source ?? ''} onChange={(e) => changePassage(passage.id, { source: e.target.value || undefined })} className={inputClass} />
             </Field>

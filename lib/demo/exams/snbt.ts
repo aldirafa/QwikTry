@@ -18,6 +18,14 @@ The library runs on trust and a modest deposit. Volunteers check every item when
 
 What began as a way to save money has also turned strangers into neighbours. "People come for the drill," says one volunteer, "but they stay for the coffee."`,
     },
+    {
+      id: 'pengunjung',
+      title: 'Pengunjung Perpustakaan',
+      source: 'Data rekaan QwikTry',
+      image: '/demo/kunjungan-perpustakaan.svg',
+      imageAlt: 'Diagram batang jumlah pengunjung: Senin 20, Selasa 35, Rabu 25, Kamis 40, Jumat 30.',
+      body: 'Diagram menunjukkan jumlah pengunjung perpustakaan sekolah selama lima hari.',
+    },
   ],
   sections: [
     {
@@ -186,9 +194,8 @@ Pernyataan manakah yang paling **memperlemah** argumen tersebut?`,
           id: 'pm-4',
           type: 'judgment',
           points: 3,
-          prompt: 'Diagram berikut menunjukkan jumlah pengunjung perpustakaan selama lima hari. Tentukan benar atau salahnya setiap pernyataan.',
-          image: '/demo/kunjungan-perpustakaan.svg',
-          imageAlt: 'Diagram batang jumlah pengunjung: Senin 20, Selasa 35, Rabu 25, Kamis 40, Jumat 30.',
+          passageId: 'pengunjung',
+          prompt: 'Berdasarkan diagram, tentukan benar atau salahnya setiap pernyataan.',
           labels: ['Benar', 'Salah'],
           statements: [
             { id: 'a', text: 'Rata-rata pengunjung per hari adalah $30$ orang.', answer: true },

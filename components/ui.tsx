@@ -35,7 +35,7 @@ export function Field({ label, hint, children }: { label: string; hint?: ReactNo
 }
 
 /** Dialog bawaan browser: fokus terkunci dan tombol Esc bekerja tanpa kode tambahan. */
-export function Dialog({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+export function Dialog({ title, wide = false, onClose, children }: { title: string; wide?: boolean; onClose: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialog = ref.current;
@@ -51,7 +51,7 @@ export function Dialog({ title, onClose, children }: { title: string; onClose: (
       }}
       onClick={(event) => event.target === event.currentTarget && onClose()}
       aria-label={title}
-      className="m-auto max-h-[90dvh] w-[min(36rem,calc(100vw-2rem))] overflow-y-auto rounded-2xl bg-white p-0 text-ink"
+      className={`m-auto max-h-[90dvh] overflow-y-auto rounded-2xl bg-white p-0 text-base text-ink ${wide ? 'w-[min(72rem,calc(100vw-1rem))]' : 'w-[min(36rem,calc(100vw-2rem))]'}`}
     >
       <div className="p-5 sm:p-6">
         <div className="mb-4 flex items-start justify-between gap-4">
