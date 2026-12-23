@@ -1,8 +1,9 @@
+import type { ReactNode } from 'react';
 import { Markdown } from '@/components/Markdown';
-import { ButtonLink, Logo, ScanLine } from '@/components/ui';
+import { Logo, ScanLine } from '@/components/ui';
 import { allQuestions, LETTERS } from '@/lib/exam';
 import { shuffle } from '@/lib/random';
-import { scoreExam, scoreQuestion } from '@/lib/scoring';
+import { scoreQuestion, type Report } from '@/lib/scoring';
 import type { Answer, Attempt, Exam, Question } from '@/lib/types';
 
 function Tag({ tone, children }: { tone: 'key' | 'right' | 'wrong'; children: string }) {
@@ -66,8 +67,17 @@ function Review({ question, answer, seed }: { question: Question; answer: Answer
   );
 }
 
-export function ResultView({ exam, attempt }: { exam: Exam; attempt: Attempt }) {
-  const score = scoreExam(exam, attempt.answers);
+interface ResultProps {
+  title: string;
+  attempt: Attempt;
+  report: Report;
+  /** Ujian beserta kuncinya, jika pembahasan boleh dibuka. */
+  review: Exam | null;
+  children: ReactNode;
+}
+
+export function ResultView({ title, attempt, report, review, children }: ResultProps) {
+  const { score, sections } = report;
   return (
     <main className="mx-auto max-w-3xl px-4 py-6">
       <Logo />
@@ -75,7 +85,7 @@ export function ResultView({ exam, attempt }: { exam: Exam; attempt: Attempt }) 
         <ScanLine />
         <div className="timing-marks w-3 shrink-0" aria-hidden="true" />
         <div className="flex-1 p-5 sm:p-7">
-          <h1 className="text-2xl">{exam.title}</h1>
+          <h1 className="text-2xl">{title}</h1>
           <p className="text-soft">
             {attempt.participant.name}, {attempt.participant.number}
           </p>
@@ -83,44 +93,40 @@ export function ResultView({ exam, attempt }: { exam: Exam; attempt: Attempt }) 
             {score.earned.toLocaleString('id-ID')}
             <span className="text-2xl text-soft"> dari {score.total.toLocaleString('id-ID')} poin</span>
           </p>
-          {exam.sections.length > 1 && (
+          {sections.length > 1 && (
             <dl className="mt-5 max-w-md">
-              {exam.sections.map((section) => {
-                const part = scoreExam(exam, attempt.answers, section.questions);
-                return (
-                  <div key={section.id} className="flex justify-between border-t border-line py-2">
-                    <dt>{section.title}</dt>
-                    <dd className="font-semibold tabular-nums">
-                      {part.earned.toLocaleString('id-ID')} dari {part.total}
-                    </dd>
-                  </div>
-                );
-              })}
+              {sections.map((section) => (
+                <div key={section.id} className="flex justify-between border-t border-line py-2">
+                  <dt>{section.title}</dt>
+                  <dd className="font-semibold tabular-nums">
+                    {section.score.earned.toLocaleString('id-ID')} dari {section.score.total}
+                  </dd>
+                </div>
+              ))}
             </dl>
           )}
           <p className="mt-4 text-sm text-soft">Ini skor mentah latihan, bukan prediksi skor resmi TKA atau SNBT.</p>
           <div className="mt-5 flex flex-wrap gap-2">
-            <ButtonLink href="/" tone="ink">Kembali ke halaman utama</ButtonLink>
-            <ButtonLink href={`/pengawas/${attempt.sessionId}`}>Lihat di papan pengawas</ButtonLink>
+            {children}
           </div>
         </div>
       </section>
 
-      {exam.showReview && (
+      {review && (
         <section className="mt-8">
           <h2 className="text-xl">Pembahasan</h2>
           <ol className="mt-3 space-y-3">
-            {allQuestions(exam).map((question, i) => (
+            {allQuestions(review).map((question, i) => (
               <li key={question.id} className="rounded-xl border border-line bg-white p-4 leading-relaxed">
                 <div className="mb-2 flex justify-between gap-4 font-semibold">
                   <h3>Soal {i + 1}</h3>
                   <span className="tabular-nums">
-                    {scoreQuestion(question, attempt.answers[question.id], exam.partialCredit).toLocaleString('id-ID')} dari {question.points}
+                    {scoreQuestion(question, attempt.answers[question.id], review.partialCredit).toLocaleString('id-ID')} dari {question.points}
                   </span>
                 </div>
                 <Markdown>{question.prompt}</Markdown>
                 <div className="mt-3">
-                  <Review question={question} answer={attempt.answers[question.id]} seed={exam.shuffleOptions ? attempt.seed : null} />
+                  <Review question={question} answer={attempt.answers[question.id]} seed={review.shuffleOptions ? attempt.seed : null} />
                 </div>
                 {question.explanation && (
                   <div className="mt-3 border-t border-line pt-3 text-soft">

@@ -20,19 +20,33 @@ Guru SMA bisa menyiapkan latihan bergaya TKA dan SNBT sendiri, lalu siswa menger
 - [x] Tes otomatis dan CI
 - [x] Wiki terbit otomatis dari `docs/wiki`
 - [x] Hapus font komersial dari riwayat git
-- [ ] Pasang demo di Vercel
-- [ ] Coba demo di beberapa HP Android dan iPhone asli
+- [x] Pasang demo di Vercel
+- [x] Coba demo di iPhone asli
+- [ ] Coba demo di beberapa HP Android asli
 
 ### Tahap 2: versi sekolah
 
-- [ ] Database Postgres dan pemasangan lewat Docker Compose
-- [ ] Login guru, dengan peran admin sekolah, guru, dan pengawas
-- [ ] Kunci jawaban dan penilaian hanya di server
-- [ ] Waktu mengikuti jam server
-- [ ] Tahan internet putus: seluruh soal diunduh di awal, jawaban disimpan di HP, lalu dikirim ulang saat tersambung
+Bagian 1, ujian tahan internet putus:
+
+- [x] Database Postgres
+- [x] Kunci jawaban dan penilaian hanya di server
+- [x] Waktu mengikuti jam server
+- [x] Tahan internet putus: seluruh soal diunduh di awal, jawaban disimpan di gawai, lalu dikirim ulang saat tersambung
+- [x] Uji 40 peserta di browser dengan internet yang diputus 2 menit
+
+Bagian 2, untuk guru dan pengawas:
+
+- [ ] Login dengan peran admin sekolah, guru, dan pengawas
+- [ ] Penyusun soal dan pembuatan sesi memakai database
+- [ ] Papan pengawas: tambah waktu, tanda "terkirim terlambat", izin ganti gawai
+- [ ] Peserta yang terkunci saat internet putus bisa melanjutkan jika pengawas menambah waktu
+
+Bagian 3, untuk pemasangan:
+
+- [ ] Pemasangan lewat Docker Compose, termasuk HTTPS
 - [ ] Penghapusan data peserta otomatis setelah batas waktu
 - [ ] Pencadangan dan pemulihan
-- [ ] Uji beban dengan jaringan yang sengaja dibuat buruk
+- [ ] Pembatasan percobaan login dan token
 
 **Selesai jika** 40 HP bisa menyelesaikan satu ujian dengan internet yang putus 2 menit di tengah jalan, tanpa satu jawaban pun hilang.
 
@@ -63,6 +77,12 @@ Guru SMA bisa menyiapkan latihan bergaya TKA dan SNBT sendiri, lalu siswa menger
 | Kecurangan | Catat saat peserta keluar halaman, pengawas yang menilai | Browser tidak bisa mengunci HP |
 | Nilai | Skor mentah dengan bobot yang diatur guru | Skor resmi SNBT memakai IRT yang tidak bisa ditiru dari satu kelas |
 | Nilai soal kompleks | Sebagian nilai, pilihan salah mengurangi | Bisa dimatikan per ujian |
+| Server sekolah | VPS dengan alamat sendiri, dibayar sekolah | Siswa bisa memakai kuota sendiri saat Wi-Fi bermasalah, dan perawatan bisa dari jauh |
+| Login guru | Username dan kata sandi buatan admin sekolah | Tidak perlu layanan email. Google Workspace atau Microsoft 365 dikerjakan per kasus |
+| Waktu habis saat internet putus | Terkunci tepat waktu di gawai, dikirim nanti dengan tanda terlambat | Jam gawai bisa diakali, jadi pengawas yang memutuskan |
+| Ganti gawai | Harus diizinkan pengawas | Mencegah nomor peserta dipakai orang lain. Jawaban yang belum terkirim tidak ikut pindah |
+| Data siswa | Dihapus otomatis setelah 6 bulan, bisa diubah sekolah | Cukup untuk satu semester |
+| Pembahasan di versi sekolah | Muncul setelah token berakhir dan semua peserta selesai | Peserta yang selesai duluan tidak bisa membagikan kuncinya |
 | AI | Pilihan, bukan syarat. Key disimpan terenkripsi di server | Guru tanpa key tetap bisa memakai semuanya |
 | Layar HP | Teks dan soal dibagi atas-bawah dengan pembatas yang bisa digeser | Peserta tidak perlu bolak-balik antara teks dan soal |
 

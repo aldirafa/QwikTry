@@ -1,4 +1,4 @@
-import type { Answer, Exam, Question, QuestionType } from './types';
+import type { Answer, Exam, PaperQuestion, Question, QuestionType } from './types';
 
 export const QUESTION_TYPES: Record<QuestionType, { label: string; instruction: string }> = {
   single: { label: 'Pilihan ganda', instruction: 'Pilih satu jawaban yang benar.' },
@@ -13,15 +13,15 @@ export function newId(): string {
   return Math.random().toString(36).slice(2, 10);
 }
 
-export function allQuestions(exam: Exam): Question[] {
+export function allQuestions<Q>(exam: { sections: { questions: Q[] }[] }): Q[] {
   return exam.sections.flatMap((section) => section.questions);
 }
 
-export function totalMinutes(exam: Exam): number {
+export function totalMinutes(exam: { sections: { minutes: number }[] }): number {
   return exam.sections.reduce((sum, section) => sum + section.minutes, 0);
 }
 
-export function isAnswered(question: Question, answer: Answer | undefined): boolean {
+export function isAnswered(question: PaperQuestion, answer: Answer | undefined): boolean {
   if (answer === undefined) return false;
   if (typeof answer === 'string') return answer.trim() !== '';
   if (Array.isArray(answer)) return answer.length > 0;

@@ -2,9 +2,11 @@ import { Figure } from '@/components/Figure';
 import { Markdown } from '@/components/Markdown';
 import { QUESTION_TYPES } from '@/lib/exam';
 import { shuffle } from '@/lib/random';
-import type { Answer, JudgmentQuestion, MultiQuestion, Question, SingleQuestion } from '@/lib/types';
+import type { Answer, PaperQuestion } from '@/lib/types';
 
-interface InputProps<Q extends Question> {
+type OfType<T extends PaperQuestion['type']> = Extract<PaperQuestion, { type: T }>;
+
+interface InputProps<Q extends PaperQuestion> {
   question: Q;
   answer: Answer | undefined;
   onAnswer: (answer: Answer) => void;
@@ -32,7 +34,7 @@ function Mark({ checked, square = false }: { checked: boolean; square?: boolean 
   );
 }
 
-function ChoiceInput({ question, answer, onAnswer, seed }: InputProps<SingleQuestion | MultiQuestion>) {
+function ChoiceInput({ question, answer, onAnswer, seed }: InputProps<OfType<'single' | 'multi'>>) {
   const multi = question.type === 'multi';
   const selected = Array.isArray(answer) ? answer : typeof answer === 'string' ? [answer] : [];
 
@@ -70,7 +72,7 @@ function ChoiceInput({ question, answer, onAnswer, seed }: InputProps<SingleQues
   );
 }
 
-function JudgmentInput({ question, answer, onAnswer, seed }: InputProps<JudgmentQuestion>) {
+function JudgmentInput({ question, answer, onAnswer, seed }: InputProps<OfType<'judgment'>>) {
   const judged = typeof answer === 'object' && !Array.isArray(answer) ? answer : {};
   // Tabel tiga kolom di layar lebar, tombol besar di bawah tiap pernyataan di layar sempit.
   return (
@@ -123,7 +125,7 @@ function JudgmentInput({ question, answer, onAnswer, seed }: InputProps<Judgment
   );
 }
 
-export function QuestionView({ question, answer, onAnswer, seed }: InputProps<Question>) {
+export function QuestionView({ question, answer, onAnswer, seed }: InputProps<PaperQuestion>) {
   return (
     <div className="space-y-4 leading-relaxed">
       <Markdown>{question.prompt}</Markdown>

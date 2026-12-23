@@ -1,11 +1,11 @@
 import { isAnswered } from './exam';
-import type { Attempt, Exam, ExamSession, Participant } from './types';
+import type { Attempt, ExamSession, Paper, Participant } from './types';
 
 const MINUTE = 60_000;
 /** Lewat dari ini tanpa kabar, peserta dianggap terputus. */
 export const OFFLINE_AFTER = 20_000;
 
-export function startAttempt(session: ExamSession, participant: Participant, now: number, seed: number): Attempt {
+export function startAttempt(session: Pick<ExamSession, 'id'> & { exam: Paper }, participant: Participant, now: number, seed: number): Attempt {
   return {
     sessionId: session.id,
     participant,
@@ -24,17 +24,17 @@ export function startAttempt(session: ExamSession, participant: Participant, now
   };
 }
 
-export function sectionEndsAt(attempt: Attempt, exam: Exam): number {
+export function sectionEndsAt(attempt: Attempt, exam: Paper): number {
   return attempt.sectionStartedAt + (exam.sections[attempt.sectionIndex].minutes + attempt.extraMinutes) * MINUTE;
 }
 
 /** Sisa waktu bagian ini. Dibatasi durasinya, karena jam tampilan bisa tertinggal sampai satu detik. */
-export function remainingMs(attempt: Attempt, exam: Exam, now: number): number {
+export function remainingMs(attempt: Attempt, exam: Paper, now: number): number {
   return sectionEndsAt(attempt, exam) - Math.max(now, attempt.sectionStartedAt);
 }
 
 /** Tutup bagian yang sedang berjalan: lanjut ke bagian berikutnya, atau selesai bila ini yang terakhir. */
-export function closeSection(attempt: Attempt, exam: Exam, at: number): Attempt {
+export function closeSection(attempt: Attempt, exam: Paper, at: number): Attempt {
   const next = exam.sections[attempt.sectionIndex + 1];
   if (!next) return { ...attempt, finishedAt: at, away: false };
   return {
@@ -47,7 +47,7 @@ export function closeSection(attempt: Attempt, exam: Exam, at: number): Attempt 
 }
 
 /** Majukan peserta melewati semua bagian yang waktunya habis, termasuk saat HP-nya mati. */
-export function catchUp(attempt: Attempt, exam: Exam, now: number): Attempt {
+export function catchUp(attempt: Attempt, exam: Paper, now: number): Attempt {
   let current = attempt;
   while (current.finishedAt === null && now >= sectionEndsAt(current, exam)) {
     current = closeSection(current, exam, sectionEndsAt(current, exam));
@@ -72,7 +72,7 @@ export function attemptStatus(attempt: Attempt | undefined, now: number): Attemp
   return now - attempt.lastSeenAt > OFFLINE_AFTER ? 'offline' : 'working';
 }
 
-export function answeredCount(attempt: Attempt, exam: Exam): number {
+export function answeredCount(attempt: Attempt, exam: Paper): number {
   return exam.sections.reduce(
     (sum, section) => sum + section.questions.filter((q) => isAnswered(q, attempt.answers[q.id])).length,
     0,

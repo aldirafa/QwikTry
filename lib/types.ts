@@ -79,6 +79,20 @@ export interface Exam {
   showReview: boolean;
 }
 
+type WithoutKeys<Q extends Question> = Omit<Q, 'correctId' | 'correctIds' | 'accepted' | 'statements' | 'explanation'>;
+
+/** Soal yang aman dikirim ke gawai peserta: tanpa kunci dan pembahasan. */
+export type PaperQuestion =
+  | WithoutKeys<SingleQuestion>
+  | WithoutKeys<MultiQuestion>
+  | (WithoutKeys<JudgmentQuestion> & { statements: Choice[] })
+  | WithoutKeys<ShortQuestion>;
+
+/** Naskah ujian untuk peserta. Setiap Exam juga bisa dipakai sebagai Paper, tetapi tidak sebaliknya. */
+export interface Paper extends Omit<Exam, 'sections'> {
+  sections: (Omit<Section, 'questions'> & { questions: PaperQuestion[] })[];
+}
+
 export interface Participant {
   number: string;
   name: string;

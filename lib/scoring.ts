@@ -54,3 +54,15 @@ export function scoreExam(exam: Exam, answers: Answers, questions = allQuestions
   const total = round(questions.reduce((sum, q) => sum + q.points, 0));
   return { earned, total, percent: total === 0 ? 0 : Math.round((earned / total) * 100) };
 }
+
+export interface Report {
+  score: Score;
+  sections: { id: string; title: string; score: Score }[];
+}
+
+export function reportOf(exam: Exam, answers: Answers): Report {
+  return {
+    score: scoreExam(exam, answers),
+    sections: exam.sections.map(({ id, title, questions }) => ({ id, title, score: scoreExam(exam, answers, questions) })),
+  };
+}
