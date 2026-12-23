@@ -27,8 +27,23 @@ export interface Stored extends Progress {
   seed: number;
   startedAt: number;
   rev: number;
-  /** Soal yang jawabannya berubah pada kiriman setelah waktunya habis. */
-  late: string[];
+  /** Soal yang jawabannya berubah pada kiriman setelah waktunya habis, beserta jawaban sebelumnya. */
+  late: Record<string, Answer | null>;
+  /** Diakhiri pengawas. Jawaban yang masih tertinggal di gawai boleh menyusul satu kali. */
+  forced?: boolean;
+}
+
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+/** Jawaban yang dinilai. Jika pengawas menolak yang terlambat, jawaban sebelum waktu habis yang dipakai. */
+export function scoredAnswers({ answers, late }: Pick<Stored, 'answers' | 'late'>, rejectLate: boolean | null): Answers {
+  if (!rejectLate) return answers;
+  const result = { ...answers };
+  for (const [id, before] of Object.entries(late)) {
+    if (before === null) delete result[id];
+    else result[id] = before;
+  }
+  return result;
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -66,7 +81,7 @@ export function mergeProgress(stored: Stored, rev: number, raw: unknown, paper: 
   const ends = latestEnds(stored, paper, extra);
   const sectionIndex = Math.trunc(clamp(raw.sectionIndex, stored.sectionIndex, paper.sections.length - 1));
   const answers: Answers = {};
-  const late = new Set(stored.late);
+  const late = { ...stored.late };
   const incoming = isRecord(raw.answers) ? raw.answers : {};
 
   paper.sections.forEach((section, i) => {
@@ -75,7 +90,7 @@ export function mergeProgress(stored: Stored, rev: number, raw: unknown, paper: 
       // Bagian yang sudah ditutup tidak bisa diubah lagi, bagian yang belum dibuka belum bisa diisi.
       const after = i < stored.sectionIndex ? before : i <= sectionIndex ? cleanAnswer(question, incoming[question.id]) : undefined;
       if (after !== undefined) answers[question.id] = after;
-      if (i >= stored.sectionIndex && now > ends[i] + LATE_GRACE && JSON.stringify(after) !== JSON.stringify(before)) late.add(question.id);
+      if (i >= stored.sectionIndex && now > ends[i] + LATE_GRACE && !(question.id in late) && !same(after, before)) late[question.id] = before ?? null;
     }
   });
 
@@ -85,7 +100,7 @@ export function mergeProgress(stored: Stored, rev: number, raw: unknown, paper: 
     seed: stored.seed,
     startedAt: stored.startedAt,
     rev,
-    late: [...late],
+    late,
     sectionIndex,
     sectionStartedAt:
       sectionIndex === stored.sectionIndex
@@ -98,4 +113,38 @@ export function mergeProgress(stored: Stored, rev: number, raw: unknown, paper: 
     away: raw.away === true,
     finishedAt: typeof raw.finishedAt === 'number' ? clamp(raw.finishedAt, stored.startedAt, Math.min(now, ends[paper.sections.length - 1])) : null,
   };
+}
+
+export interface Incoming {
+  rev: number;
+  /** Naik setiap kali server mengubah ujian peserta. Kiriman dari ronde lama tidak boleh menutup ujian lagi. */
+  round: number;
+  progress?: unknown;
+  /** Gawai menutup ujian karena waktunya habis, bukan karena peserta menekan selesai. */
+  ranOut?: boolean;
+}
+
+/** Terapkan satu kiriman, termasuk saat pengawas mengakhiri atau menambah waktu selagi gawainya terputus. */
+export function receive(stored: Stored, round: number, incoming: Incoming, paper: Paper, extra: number[], now: number): { stored: Stored; round: number } {
+  if (!isRecord(incoming.progress) || incoming.rev <= stored.rev) return { stored, round };
+
+  if (stored.forced) {
+    const next = mergeProgress({ ...stored, finishedAt: null }, incoming.rev, incoming.progress, paper, extra, now);
+    const late = { ...stored.late };
+    if (now > stored.finishedAt! + LATE_GRACE) {
+      for (const id of new Set([...Object.keys(stored.answers), ...Object.keys(next.answers)])) {
+        if (!(id in late) && !same(next.answers[id], stored.answers[id])) late[id] = stored.answers[id] ?? null;
+      }
+    }
+    return { stored: { ...next, late, finishedAt: stored.finishedAt }, round };
+  }
+
+  const progress = incoming.round < round ? { ...incoming.progress, finishedAt: null } : incoming.progress;
+  const next = mergeProgress(stored, incoming.rev, progress, paper, extra, now);
+  const end = next.sectionStartedAt + (paper.sections[next.sectionIndex].minutes + (extra[next.sectionIndex] ?? 0)) * MINUTE;
+  // Pengawas menambah waktu selagi gawainya terputus dan telanjur terkunci: buka lagi.
+  if (incoming.ranOut && stored.finishedAt === null && next.finishedAt !== null && now < end) {
+    return { stored: { ...next, finishedAt: null }, round: round + 1 };
+  }
+  return { stored: next, round };
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import { use } from 'react';
-import { ExamEditor } from '@/components/admin/ExamEditor';
+import { DemoEditor } from '@/components/admin/DemoEditor';
 import { ButtonLink, Loading, Workspace } from '@/components/ui';
 import { useDemo } from '@/hooks/useDemo';
 
@@ -14,7 +14,7 @@ export default function Page({ params }: PageProps<'/admin/ujian/[examId]'>) {
       {!state ? (
         <Loading />
       ) : exam ? (
-        <ExamEditor exam={exam} />
+        <DemoEditor exam={exam} />
       ) : (
         <div className="py-12 text-center">
           <h1 className="text-2xl">Ujian ini tidak ada di browser ini</h1>

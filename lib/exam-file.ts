@@ -43,7 +43,7 @@ function isQuestion(v: unknown): v is Question {
   }
 }
 
-function isExam(v: unknown): v is Exam {
+export function isExam(v: unknown): v is Exam {
   return (
     isObject(v) &&
     isText(v.title) &&

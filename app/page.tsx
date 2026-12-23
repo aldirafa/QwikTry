@@ -87,9 +87,9 @@ export default function Home() {
         <section className="mt-8 rounded-2xl bg-ink p-6 text-white sm:p-10">
           <h2 className="text-3xl">Satu instalasi untuk satu sekolah</h2>
           <p className="mt-3 max-w-2xl leading-relaxed text-white/85">
-            QwikTry gratis dan sumber terbuka. Versi untuk sekolah, dengan database dan login guru, sedang dikerjakan. Halaman ini menunjukkan cara kerjanya nanti.
+            QwikTry gratis dan sumber terbuka. Versi sekolah punya login guru dan pengawas, daftar kelas, dan ujian yang tetap jalan saat internet putus. Data siswa tersimpan di server sekolah sendiri.
           </p>
-          <ButtonLink href={`${REPO}/blob/main/docs/wiki/Rencana-dan-Keputusan.md`} className="mt-5 border-transparent">Lihat rencananya</ButtonLink>
+          <ButtonLink href={`${REPO}/blob/main/docs/wiki/Panduan-Pemasangan.md`} className="mt-5 border-transparent">Cara memasangnya</ButtonLink>
         </section>
       </main>
       <footer className="border-t border-line bg-white">

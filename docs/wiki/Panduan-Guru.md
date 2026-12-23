@@ -1,6 +1,12 @@
 # Panduan guru
 
-> Di demo, semua yang kamu buat hanya ada di browser yang kamu pakai. Siswa di perangkat lain belum bisa masuk ke sesimu.
+> Di [demo](https://qwiktry.vercel.app), semua yang kamu buat hanya ada di browser yang kamu pakai. Bagian bertanda **versi sekolah** butuh [server sekolah](Panduan-Pemasangan).
+
+## Masuk (versi sekolah)
+
+Akunmu dibuat admin sekolah. Kata sandi darinya harus diganti saat pertama masuk. Kalau lupa, minta admin membuatkan yang baru.
+
+Ujian buatanmu hanya terlihat olehmu dan admin. Pilih **Bagikan** agar guru lain bisa ikut mengedit. Mereka akan melihat soal beserta kuncinya.
 
 ## Menempel soal dari Word
 
@@ -48,8 +54,9 @@ Pilih **Tambah subtes dengan timer sendiri**. Peserta mengerjakan subtes berurut
 ## Membuka sesi
 
 1. Pilih **Buka sesi** dan tentukan kapan token mulai dan berakhir. Jadwal ini mengatur kapan peserta boleh **masuk**. Peserta yang sudah masuk tetap mendapat waktu penuh.
-2. Untuk ujian kelas, tempel daftar peserta dari Excel: kolom nomor, lalu kolom nama. Untuk latihan bebas, kosongkan.
-3. Bagikan token atau tautannya.
+2. Untuk ujian kelas, tempel daftar peserta dari Excel: kolom nomor, lalu kolom nama. Untuk latihan bebas, kosongkan. Di versi sekolah, simpan daftarnya sekali di **Kelas**, lalu tinggal pilih.
+3. Di versi sekolah, centang pengawasnya. Mereka bisa memantau tanpa melihat soal dan nilai.
+4. Bagikan token atau tautannya.
 
 Mengedit ujian tidak mengubah sesi yang sudah dibuat. Buat sesi baru untuk memakai soal yang sudah diperbarui.
 
@@ -64,6 +71,19 @@ Mengedit ujian tidak mengubah sesi yang sudah dibuat. Buat sesi baru untuk memak
 | Terputus | Tidak ada kabar selama 20 detik |
 
 Lewat **Kelola**, pengawas bisa menambah 5 menit atau mengakhiri ujian seorang peserta.
+
+### Kejadian khusus (versi sekolah)
+
+| Kejadian | Yang dilakukan |
+| --- | --- |
+| Internet peserta putus | Biarkan melanjutkan. Jawabannya tersimpan di gawainya dan terkirim sendiri |
+| Waktu habis saat internet putus | Gawainya terkunci tepat waktu. Jika pengawas menambah waktu, ujiannya terbuka lagi setelah tersambung |
+| **Terkirim terlambat** | Jawaban tiba setelah waktu habis. Putuskan **Terima** atau **Tolak** lewat **Kelola** |
+| HP rusak atau habis baterai | Peserta masuk di gawai lain dan memilih **Minta pindah**. Cocokkan kode tiga angkanya, lalu izinkan |
+| Peserta tidak sengaja menekan selesai | **Kelola**, lalu **Buka lagi** |
+| Nomor salah dipakai orang lain | **Kelola**, lalu **Lepas nomor ini**, selama ujiannya belum dimulai |
+
+Data siswa dihapus otomatis setelah batas yang diatur admin, bawaannya 6 bulan. Unduh nilainya sebelum itu. Halaman utama mengingatkan mulai 30 hari sebelumnya.
 
 ## Penilaian
 

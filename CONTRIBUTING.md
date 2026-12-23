@@ -15,4 +15,4 @@ Kontribusimu dirilis dengan lisensi AGPL-3.0.
 
 ## Tes server
 
-Tes di `tests/server.test.ts` dilewati jika tidak ada database. Untuk menjalankannya, isi `TEST_DATABASE_URL` dengan alamat Postgres khusus tes. Jika mengubah `lib/sync.ts`, `lib/exam-client.ts`, atau `public/sw.js`, jalankan juga `scripts/uji-putus.mjs`.
+Tes di `tests/server.test.ts` dan `tests/sekolah.test.ts` dilewati jika tidak ada database. Untuk menjalankannya, isi `TEST_DATABASE_URL` dengan alamat Postgres khusus tes. **Isinya dikosongkan setiap kali tes berjalan.** Jika mengubah `lib/sync.ts`, `lib/exam-client.ts`, atau `public/sw.js`, jalankan juga `scripts/uji-putus.mjs`.

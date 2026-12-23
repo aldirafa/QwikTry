@@ -26,3 +26,16 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run build
       - run: bun run check
+
+  pasang:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash pemasangan/pasang.sh localhost
+      - run: curl --fail --insecure --silent --show-error https://localhost/api/sehat
+      - name: Cadangkan dan pulihkan
+        run: |
+          docker compose exec -T cadangan sh /cadangkan.sh
+          sudo chown -R "$USER" cadangan
+          echo PULIHKAN | bash pemasangan/pulihkan.sh "$(ls cadangan/*.dump | tail -1)"
+          curl --fail --insecure --silent --show-error https://localhost/api/sehat

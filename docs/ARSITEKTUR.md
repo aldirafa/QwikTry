@@ -6,13 +6,15 @@ Next.js (App Router), React, Tailwind CSS, dan TypeScript, dijalankan dengan Bun
 
 | Folder | Isi |
 | --- | --- |
-| `app/` | Demo: `/`, `/peserta`, `/pengawas`, `/admin`. Versi sekolah: `/ujian` dan `/api/ujian` |
+| `app/` | Demo: `/`, `/peserta`, `/pengawas`, `/admin`. Versi sekolah: `/ujian`, `/masuk`, `/sekolah`, dan `/api` |
 | `components/exam` | Layar peserta: masuk, mengerjakan, hasil |
 | `components/monitor` | Papan pengawas |
 | `components/admin` | Penyusun soal dan pembuatan sesi |
+| `components/school` | Halaman guru, pengawas, dan admin di versi sekolah |
 | `lib/` | Logika murni tanpa React: penilaian, waktu, token, impor |
 | `lib/server/` | Database dan aturan ujian di server |
-| `scripts/` | Membuka sesi dan uji internet putus |
+| `scripts/` | Uji internet putus, dan alat untuk teknisi |
+| `pemasangan/` | Pasang, perbarui, cadangkan, dan pulihkan server sekolah |
 | `lib/demo/` | Khusus demo: soal bawaan, peserta simulasi, penyimpanan browser |
 | `tests/` | Tes untuk `lib/` |
 
@@ -40,7 +42,9 @@ Pengawas      ──┼── HTTPS ── Next.js ── Postgres
 Admin         ──┘           (satu server per sekolah)
 ```
 
-Aktif jika `DATABASE_URL` diisi. Tanpa itu, situs berjalan sebagai demo. Sejauh ini baru layar peserta (`/ujian`) yang memakai server. Login, papan pengawas, dan penyusun soal menyusul.
+Aktif jika `DATABASE_URL` diisi. Tanpa itu, situs berjalan sebagai demo. `proxy.ts` mengarahkan alamat demo ke padanannya di versi sekolah, dan sebaliknya.
+
+Layar penyusun soal, papan pengawas, dan pengerjaan dipakai bersama oleh kedua mode. Yang berbeda hanya pembungkusnya: `Demo…` memakai localStorage, `School…` memakai server.
 
 | Berkas | Tugas |
 | --- | --- |
@@ -71,16 +75,38 @@ Server membuang jawaban yang bentuknya tidak cocok dengan soal, menolak perubaha
 
 Peserta yang paham teknis masih bisa membaca naskah sebelum menekan mulai, dan memundurkan jam gawai saat internet putus. Yang kedua akan terlihat sebagai kiriman terlambat.
 
+### Tindakan pengawas saat gawai terputus
+
+Server menyimpan nomor **ronde** untuk setiap peserta. Nomor itu naik setiap kali ujiannya dibuka lagi atau diakhiri dari papan pengawas. Gawai yang rondenya tertinggal mengirim jawabannya dulu, lalu mengikuti keadaan di server.
+
+- **Waktu ditambah setelah gawai terkunci offline:** ujiannya terbuka lagi begitu tersambung.
+- **Diakhiri saat gawai offline:** jawaban yang tertinggal boleh menyusul satu kali, dan ditandai terlambat.
+- **Jawaban terlambat ditolak:** nilai dihitung dari jawaban sebelum waktu habis. Jawaban aslinya tidak dihapus.
+- **Pindah gawai:** gawai baru menampilkan kode tiga angka. Pengawas mencocokkannya sebelum memberi izin.
+
+### Hak akses
+
+Setiap fungsi di `lib/server/sekolah.ts` memeriksa sendiri siapa pemanggilnya. Menyembunyikan tombol di layar bukan pengaman.
+
+| | Admin | Guru | Pengawas |
+| --- | --- | --- | --- |
+| Soal dan kunci | Semua | Miliknya dan yang dibagikan | Tidak |
+| Sesi | Semua | Buatannya dan yang ditugaskan | Yang ditugaskan |
+| Nilai | Semua | Sesi buatannya | Tidak |
+| Kelas | Ya | Ya | Tidak |
+| Akun dan pengaturan | Ya | Tidak | Tidak |
+
+Login berlaku 12 jam. Kata sandi disimpan sebagai hash scrypt. Percobaan login dan token dibatasi di memori, jadi server ini tidak dirancang untuk dijalankan lebih dari satu salinan.
+
 ### Mencoba di komputer sendiri
 
 ```bash
 docker run -d --name qwiktry-db -e POSTGRES_PASSWORD=rahasia -p 5432:5432 postgres:17
-export DATABASE_URL=postgres://postgres:rahasia@localhost:5432/postgres
-bun scripts/buka-sesi.ts ujian.qwiktry.json
+export DATABASE_URL=postgres://postgres:rahasia@localhost:5432/postgres KODE_PEMASANGAN=coba
 bun dev
 ```
 
-Perintah ketiga menampilkan token. Buka `/ujian`, lalu masuk dengan token itu. Berkas ujiannya didapat dari tombol **Ekspor** di halaman admin. Service worker hanya berjalan lewat HTTPS atau `localhost`.
+Buka <http://localhost:3000/masuk>, lalu buat akun admin dengan kode `coba`. Service worker hanya berjalan lewat HTTPS atau `localhost`.
 
 ## Gerak
 

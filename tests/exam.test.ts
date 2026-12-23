@@ -6,6 +6,7 @@ import { tkaExam } from '@/lib/demo/exams/tka';
 import { simulateAttempts } from '@/lib/demo/simulate';
 import { allQuestions, blankExam, examProblems } from '@/lib/exam';
 import { parseExamFile, serializeExam } from '@/lib/exam-file';
+import { boardRow } from '@/lib/board';
 import { resultsCsv } from '@/lib/results-csv';
 import { scoreExam, scoreQuestion } from '@/lib/scoring';
 import { createToken, findSeat, parseRoster } from '@/lib/session';
@@ -139,7 +140,7 @@ describe('berkas dan ekspor', () => {
   });
 
   test('CSV mencegah nama dijalankan sebagai rumus', () => {
-    expect(resultsCsv(tkaExam, [{ participant: { number: '1', name: '=1+1' } }], NOW)).toContain(`"'=1+1"`);
+    expect(resultsCsv(['Bagian 1'], [boardRow(tkaExam, { number: '1', name: '=1+1' }, undefined, NOW)])).toContain(`"'=1+1"`);
   });
 
   test('ujian kosong belum bisa dibuka', () => {

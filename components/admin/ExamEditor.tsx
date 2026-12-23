@@ -1,16 +1,14 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { PassageView } from '@/components/exam/PassageView';
 import { QuestionView } from '@/components/exam/QuestionView';
 import { Button, ButtonLink, Dialog, Field, inputClass } from '@/components/ui';
-import { saveExam } from '@/lib/demo/store';
 import { allQuestions, blankQuestion, examProblems, newId, QUESTION_TYPES } from '@/lib/exam';
 import type { Answer, Exam, Passage, Question, Section } from '@/lib/types';
 import { ImageField } from './ImageField';
 import { PasteDialog } from './PasteDialog';
 import { QuestionForm } from './QuestionForm';
-import { SessionDialog } from './SessionDialog';
 
 /** Daftar soal cukup satu baris teks polos, tanpa tanda tebal dan miring. */
 const plain = (text: string) => text.replace(/(\*+)(\S(?:.*?\S)?)\1/g, '$2');
@@ -49,12 +47,24 @@ function Toggle({ label, hint, checked, onChange }: { label: string; hint: strin
   );
 }
 
-export function ExamEditor({ exam }: { exam: Exam }) {
+interface EditorProps {
+  exam: Exam;
+  save: (exam: Exam) => void;
+  backHref: string;
+  /** Kabar penyimpanan. Bernada peringatan jika `failed`. */
+  status: string;
+  failed?: boolean;
+  /** Dialog untuk membuka sesi dari ujian ini. */
+  sessionDialog: (close: () => void) => ReactNode;
+  /** Matikan selama masih ada perubahan yang belum tersimpan. */
+  canOpen?: boolean;
+}
+
+export function ExamEditor({ exam, save, backHref, status, failed = false, sessionDialog, canOpen = true }: EditorProps) {
   const [selectedId, setSelectedId] = useState<string | null>(allQuestions(exam)[0]?.id ?? null);
   const [pasteInto, setPasteInto] = useState<string | null>(null);
   const [passageId, setPassageId] = useState<string | null>(null);
   const [opening, setOpening] = useState(false);
-  const [error, setError] = useState('');
   const form = useRef<HTMLElement>(null);
 
   const problems = examProblems(exam);
@@ -64,14 +74,6 @@ export function ExamEditor({ exam }: { exam: Exam }) {
   const question = section?.questions[position];
   const passage = exam.passages.find((p) => p.id === passageId);
 
-  function save(next: Exam) {
-    try {
-      saveExam(next);
-      setError('');
-    } catch (cause) {
-      setError((cause as Error).message);
-    }
-  }
   const change = (patch: Partial<Exam>) => save({ ...exam, ...patch });
   const changeSection = (id: string, patch: Partial<Section>) =>
     change({ sections: exam.sections.map((s) => (s.id === id ? { ...s, ...patch } : s)) });
@@ -117,13 +119,11 @@ export function ExamEditor({ exam }: { exam: Exam }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl">{exam.title || 'Tanpa judul'}</h1>
         <div className="flex gap-2">
-          <ButtonLink href="/admin">Kembali</ButtonLink>
-          <Button tone="primary" disabled={problems.length > 0} onClick={() => setOpening(true)}>Buka sesi</Button>
+          <ButtonLink href={backHref}>Kembali</ButtonLink>
+          <Button tone="primary" disabled={problems.length > 0 || !canOpen} onClick={() => setOpening(true)}>Buka sesi</Button>
         </div>
       </div>
-      <p role={error ? 'alert' : undefined} className={error ? 'mt-2 font-semibold text-rose-deep' : 'mt-1 text-sm text-soft'}>
-        {error || 'Perubahan tersimpan otomatis.'}
-      </p>
+      <p role={failed ? 'alert' : undefined} className={failed ? 'mt-2 font-semibold text-rose-deep' : 'mt-1 text-sm text-soft'}>{status}</p>
 
       {problems.length > 0 && (
         <details className="mt-4 rounded-xl bg-rose-wash px-4 py-3">
@@ -250,7 +250,7 @@ export function ExamEditor({ exam }: { exam: Exam }) {
       </div>
 
       {pasteInto && <PasteDialog onAdd={(questions) => addQuestions(pasteInto, questions)} onClose={() => setPasteInto(null)} />}
-      {opening && <SessionDialog exam={exam} onClose={() => setOpening(false)} />}
+      {opening && sessionDialog(() => setOpening(false))}
       {passage && (
         <Dialog title="Teks bacaan" onClose={() => setPassageId(null)}>
           <div className="space-y-4">

@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from 'react';
 import { Button, Dialog } from '@/components/ui';
-import { useNow } from '@/hooks/useDemo';
+import { useNow } from '@/hooks/useBrowser';
 import { catchUp, closeSection, formatClock, remainingMs } from '@/lib/attempt';
 import { isAnswered } from '@/lib/exam';
 import type { Attempt, Paper } from '@/lib/types';

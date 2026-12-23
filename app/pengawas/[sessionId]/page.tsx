@@ -1,7 +1,7 @@
 'use client';
 
 import { use } from 'react';
-import { MonitorBoard } from '@/components/monitor/MonitorBoard';
+import { DemoBoard } from '@/components/monitor/DemoBoard';
 import { ButtonLink, Loading, Workspace } from '@/components/ui';
 import { useDemo } from '@/hooks/useDemo';
 
@@ -14,7 +14,7 @@ export default function Page({ params }: PageProps<'/pengawas/[sessionId]'>) {
       {!state ? (
         <Loading />
       ) : session ? (
-        <MonitorBoard state={state} session={session} />
+        <DemoBoard state={state} session={session} />
       ) : (
         <div className="py-12 text-center">
           <h1 className="text-2xl">Sesi ini tidak ada di browser ini</h1>

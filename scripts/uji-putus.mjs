@@ -156,7 +156,7 @@ for (const [i, page] of pages.entries()) {
   }
 }
 const finished = rows.filter((row) => row.progress.finishedAt !== null).length;
-const late = rows.reduce((sum, row) => sum + row.progress.late.length, 0);
+const late = rows.reduce((sum, row) => sum + Object.keys(row.progress.late).length, 0);
 log(`selesai ${finished}/${COUNT}, jawaban hilang ${lost}/${COUNT * total}, ditandai terlambat ${late}, error halaman ${errors.length}`);
 errors.slice(0, 5).forEach((error) => console.log(error));
 
