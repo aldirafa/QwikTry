@@ -25,9 +25,32 @@
   --color-active: #2f55d4;
   --color-good: #18794e;
   --color-good-wash: #e6f5ed;
+
+  /* Gerak hanya dipakai untuk menunjukkan apa yang baru berubah. Lihat docs/ARSITEKTUR.md. */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --animate-next: slide-in 0.22s ease-out;
+  --animate-fill: fill 0.24s var(--ease-spring);
+  --animate-tick: tick 0.2s 0.06s ease-out backwards;
+  --animate-rise: rise 0.22s ease-out;
+  --animate-print: print 0.8s ease-out;
+  --animate-scan: scan 0.75s ease-in-out;
+  --animate-score: rise 0.3s 0.6s ease-out backwards;
+
+  @keyframes slide-in { from { opacity: 0; transform: translateX(var(--from, 1.75rem)); } }
+  @keyframes fill { from { transform: scale(0.6); } }
+  @keyframes tick { from { stroke-dashoffset: 1; } }
+  @keyframes rise { from { opacity: 0; transform: translateY(0.75rem); } }
+  @keyframes print { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+  @keyframes scan {
+    0% { top: 0; opacity: 1; }
+    90% { opacity: 1; }
+    100% { top: 100%; opacity: 0; }
+  }
 }
 
 @layer base {
+  /* Cegah browser menggelapkan halaman sendiri: warna bulatan jawaban punya arti. */
+  :root { color-scheme: only light; }
   body {
     background: var(--color-canvas);
     color: var(--color-ink);
@@ -43,8 +66,10 @@
     outline: 3px solid var(--color-active);
     outline-offset: 2px;
   }
-  dialog::backdrop { background: rgb(31 37 71 / 0.55); }
+  dialog::backdrop { background: rgb(31 37 71 / 0.55); animation: fade 0.2s ease-out; }
 }
+
+@keyframes fade { from { opacity: 0; } }
 
 /* Garis penanda di tepi lembar jawab komputer. */
 @utility timing-marks {

@@ -19,13 +19,13 @@ function Mark({ checked, square = false }: { checked: boolean; square?: boolean 
   return (
     <span
       aria-hidden="true"
-      className={`grid size-[1.6em] shrink-0 place-items-center border-2 ${square ? 'rounded-md' : 'rounded-full'} ${
-        checked ? 'border-ink bg-ink text-white' : 'border-rose-line bg-white'
+      className={`grid size-[1.6em] shrink-0 place-items-center border-2 transition-colors ${square ? 'rounded-md' : 'rounded-full'} ${
+        checked ? 'animate-fill border-ink bg-ink text-white' : 'border-rose-line bg-white'
       }`}
     >
       {checked && (
         <svg viewBox="0 0 16 16" className="size-[1em]" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M3 8.5l3.2 3.2L13 4.8" />
+          <path d="M3 8.5l3.2 3.2L13 4.8" pathLength={1} strokeDasharray={1} className="animate-tick" />
         </svg>
       )}
     </span>

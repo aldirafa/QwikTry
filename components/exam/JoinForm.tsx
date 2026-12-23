@@ -40,7 +40,7 @@ export function JoinForm({ initialNumber, initialToken }: { initialNumber: strin
       <div className="mt-5 flex overflow-hidden rounded-2xl border border-rose-line bg-white">
         <div className="timing-marks w-3 shrink-0" aria-hidden="true" />
         {seat ? (
-          <section className="min-w-0 flex-1 p-5 sm:p-6">
+          <section className="min-w-0 flex-1 animate-next p-5 sm:p-6">
             <h1 className="text-2xl">Periksa datamu</h1>
             <dl className="mt-4 divide-y divide-line border-y border-line">
               {[

@@ -11,7 +11,7 @@ const TONES = {
 };
 
 const buttonClass = (tone: keyof typeof TONES, className = '') =>
-  `inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2 font-semibold transition-colors disabled:opacity-45 ${TONES[tone]} ${className}`;
+  `inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2 font-semibold transition active:scale-97 disabled:active:scale-100 disabled:opacity-45 ${TONES[tone]} ${className}`;
 
 export function Button({ tone = 'plain', className, ...props }: ComponentProps<'button'> & { tone?: keyof typeof TONES }) {
   return <button type="button" className={buttonClass(tone, className)} {...props} />;
@@ -51,7 +51,7 @@ export function Dialog({ title, wide = false, onClose, children }: { title: stri
       }}
       onClick={(event) => event.target === event.currentTarget && onClose()}
       aria-label={title}
-      className={`m-auto max-h-[90dvh] overflow-y-auto rounded-2xl bg-white p-0 text-base text-ink ${wide ? 'w-[min(72rem,calc(100vw-1rem))]' : 'w-[min(36rem,calc(100vw-2rem))]'}`}
+      className={`m-auto animate-rise max-h-[90dvh] overflow-y-auto rounded-2xl bg-white p-0 text-base text-ink ${wide ? 'w-[min(72rem,calc(100vw-1rem))]' : 'w-[min(36rem,calc(100vw-2rem))]'}`}
     >
       <div className="p-5 sm:p-6">
         <div className="mb-4 flex items-start justify-between gap-4">
@@ -64,6 +64,11 @@ export function Dialog({ title, wide = false, onClose, children }: { title: stri
       </div>
     </dialog>
   );
+}
+
+/** Garis pemindai lembar jawab. Induknya harus `relative overflow-hidden`. */
+export function ScanLine() {
+  return <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1 animate-scan bg-rose opacity-0 shadow-[0_0_1.5rem_0.5rem] shadow-rose/35" />;
 }
 
 export function Logo() {

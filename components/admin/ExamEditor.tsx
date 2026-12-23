@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { PassageView } from '@/components/exam/PassageView';
 import { QuestionView } from '@/components/exam/QuestionView';
 import { Button, ButtonLink, Dialog, Field, inputClass } from '@/components/ui';
@@ -11,6 +11,9 @@ import { ImageField } from './ImageField';
 import { PasteDialog } from './PasteDialog';
 import { QuestionForm } from './QuestionForm';
 import { SessionDialog } from './SessionDialog';
+
+/** Daftar soal cukup satu baris teks polos, tanpa tanda tebal dan miring. */
+const plain = (text: string) => text.replace(/(\*+)(\S(?:.*?\S)?)\1/g, '$2');
 
 const move = <T,>(items: T[], from: number, to: number) => {
   const next = [...items];
@@ -52,6 +55,7 @@ export function ExamEditor({ exam }: { exam: Exam }) {
   const [passageId, setPassageId] = useState<string | null>(null);
   const [opening, setOpening] = useState(false);
   const [error, setError] = useState('');
+  const form = useRef<HTMLElement>(null);
 
   const problems = examProblems(exam);
   const numbered = allQuestions(exam);
@@ -79,6 +83,15 @@ export function ExamEditor({ exam }: { exam: Exam }) {
     changeSection(sectionId, { questions: [...target.questions, ...questions] });
     setSelectedId(questions[0].id);
     setPasteInto(null);
+  }
+
+  function select(id: string) {
+    setSelectedId(id);
+    // Di layar sempit formulirnya ada di bawah daftar, jadi bawa pengguna ke sana.
+    if (!window.matchMedia('(min-width: 64rem)').matches) {
+      const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      form.current?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+    }
   }
 
   function removeQuestion() {
@@ -151,13 +164,13 @@ export function ExamEditor({ exam }: { exam: Exam }) {
                   <li key={q.id}>
                     <button
                       type="button"
-                      onClick={() => setSelectedId(q.id)}
+                      onClick={() => select(q.id)}
                       aria-current={q.id === selectedId ? 'true' : undefined}
-                      className={`flex min-h-11 w-full items-center gap-2 rounded-lg px-2 text-left ${q.id === selectedId ? 'bg-ink text-white' : 'hover:bg-white'}`}
+                      className={`flex min-h-11 w-full items-center gap-2 rounded-lg px-2 text-left transition-colors ${q.id === selectedId ? 'bg-ink text-white' : 'hover:bg-white'}`}
                     >
                       <b className="w-6 shrink-0 text-right tabular-nums">{numbered.indexOf(q) + 1}</b>
                       <span className="min-w-0">
-                        <span className="block truncate leading-tight">{q.prompt || 'Belum ada pertanyaan'}</span>
+                        <span className="block truncate leading-tight">{plain(q.prompt) || 'Belum ada pertanyaan'}</span>
                         <span className={`block text-xs ${q.id === selectedId ? 'text-white/75' : 'text-soft'}`}>{QUESTION_TYPES[q.type].label}</span>
                       </span>
                     </button>
@@ -184,7 +197,10 @@ export function ExamEditor({ exam }: { exam: Exam }) {
             <ul className="space-y-1">
               {exam.passages.map((p) => (
                 <li key={p.id}>
-                  <button type="button" onClick={() => setPassageId(p.id)} className="min-h-11 w-full truncate rounded-lg px-2 text-left hover:bg-white">{p.title || 'Tanpa judul'}</button>
+                  <button type="button" onClick={() => setPassageId(p.id)} className="group flex min-h-11 w-full items-center gap-3 rounded-lg border border-line bg-white px-3 text-left transition hover:border-ink/40 active:scale-98">
+                    <span className="min-w-0 flex-1 truncate">{p.title || 'Tanpa judul'}</span>
+                    <span className="text-sm font-semibold text-active underline-offset-4 group-hover:underline">Edit</span>
+                  </button>
                 </li>
               ))}
             </ul>
@@ -203,7 +219,7 @@ export function ExamEditor({ exam }: { exam: Exam }) {
 
         {question && section ? (
           <>
-            <section className="min-w-0 rounded-xl border border-line bg-white p-4 sm:p-5">
+            <section ref={form} className="min-w-0 scroll-mt-3 rounded-xl border border-line bg-white p-4 sm:p-5">
               <div className="mb-4 flex flex-wrap items-center gap-2">
                 <h2 className="mr-auto text-xl">Soal {numbered.indexOf(question) + 1}</h2>
                 <Button className="px-3 text-sm" disabled={position === 0} onClick={() => changeSection(section.id, { questions: move(section.questions, position, position - 1) })}>Naikkan</Button>

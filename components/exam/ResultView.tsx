@@ -1,5 +1,5 @@
 import { Markdown } from '@/components/Markdown';
-import { ButtonLink, Logo } from '@/components/ui';
+import { ButtonLink, Logo, ScanLine } from '@/components/ui';
 import { allQuestions, LETTERS } from '@/lib/exam';
 import { shuffle } from '@/lib/random';
 import { scoreExam, scoreQuestion } from '@/lib/scoring';
@@ -71,14 +71,15 @@ export function ResultView({ exam, attempt }: { exam: Exam; attempt: Attempt }) 
   return (
     <main className="mx-auto max-w-3xl px-4 py-6">
       <Logo />
-      <section className="mt-6 flex overflow-hidden rounded-2xl border border-rose-line bg-white">
+      <section className="relative mt-6 flex overflow-hidden rounded-2xl border border-rose-line bg-white">
+        <ScanLine />
         <div className="timing-marks w-3 shrink-0" aria-hidden="true" />
         <div className="flex-1 p-5 sm:p-7">
           <h1 className="text-2xl">{exam.title}</h1>
           <p className="text-soft">
             {attempt.participant.name}, {attempt.participant.number}
           </p>
-          <p className="mt-5 font-display text-6xl font-extrabold">
+          <p className="mt-5 animate-score font-display text-6xl font-extrabold">
             {score.earned.toLocaleString('id-ID')}
             <span className="text-2xl text-soft"> dari {score.total.toLocaleString('id-ID')} poin</span>
           </p>
