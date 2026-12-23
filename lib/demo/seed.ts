@@ -18,7 +18,7 @@ export const VISITOR: Participant = { number: demoNumber(NAMES.length), name: 'P
 
 export const demoExams: Exam[] = [tkaExam, snbtExam, quizExam];
 
-export const DEMO_TOKENS = { tka: 'MELATI', snbt: 'KUNCUP', quiz: 'CENDOL' };
+export const DEMO_TOKENS = { tka: 'MELATI', snbt: 'KUNCUP', quiz: 'CENDOL', done: 'SELESA' };
 
 const HOUR = 3_600_000;
 
@@ -28,6 +28,8 @@ export function demoSessions(now: number): ExamSession[] {
   return [
     // Simulasi dimulai beberapa menit yang lalu supaya papan pengawas langsung hidup.
     { id: 'sesi-tka', exam: tkaExam, name: 'XII IPS 1, sesi pagi', token: DEMO_TOKENS.tka, ...window, roster, simulatedSince: now - 240_000 },
+    // Sudah selesai, supaya nilai dan analisis soalnya langsung bisa dilihat.
+    { id: 'sesi-selesai', exam: tkaExam, name: 'XII IPS 1, tryout yang sudah selesai', token: DEMO_TOKENS.done, ...window, roster: SIMULATED, simulatedSince: now - 3 * HOUR },
     { id: 'sesi-snbt', exam: snbtExam, name: 'Tryout Sabtu', token: DEMO_TOKENS.snbt, ...window, roster: [VISITOR] },
     { id: 'sesi-kuis', exam: quizExam, name: 'Latihan di kelas', token: DEMO_TOKENS.quiz, ...window, roster: [] },
   ];

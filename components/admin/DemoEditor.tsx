@@ -1,10 +1,17 @@
 'use client';
 
 import { useState } from 'react';
-import { saveExam } from '@/lib/demo/store';
+import { pickQuestions, searchBank } from '@/lib/bank';
+import { getState, saveExam } from '@/lib/demo/store';
 import type { Exam } from '@/lib/types';
+import type { Bank } from './BankDialog';
 import { DemoSessionDialog } from './DemoSessionDialog';
 import { ExamEditor } from './ExamEditor';
+
+const bank: Bank = {
+  search: async (filter) => searchBank(getState().exams, filter),
+  pick: async (refs) => pickQuestions(getState().exams, refs),
+};
 
 export function DemoEditor({ exam }: { exam: Exam }) {
   const [error, setError] = useState('');
@@ -20,6 +27,7 @@ export function DemoEditor({ exam }: { exam: Exam }) {
     <ExamEditor
       exam={exam}
       save={save}
+      bank={bank}
       backHref="/admin"
       status={error || 'Perubahan tersimpan otomatis.'}
       failed={error !== ''}

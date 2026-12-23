@@ -2,13 +2,15 @@
 import { randomInt } from 'node:crypto';
 import type postgres from 'postgres';
 import { sectionEndsAt } from '@/lib/attempt';
+import { MAX_RESULTS, pickQuestions, uniqueItems, type BankItem, type Picked } from '@/lib/bank';
 import { boardRow, type BoardRow } from '@/lib/board';
 import { allQuestions, examProblems, newId, totalMinutes } from '@/lib/exam';
 import { Rejected } from '@/lib/exam-client';
 import { isExam } from '@/lib/exam-file';
+import { analyzeItems } from '@/lib/item-analysis';
 import {
   RETENTION_CHOICES,
-  type CurrentUser, type ExamDraft, type ExamItem, type ExamSummary, type ParticipantAction, type Person, type SchoolBoard, type SchoolClass, type SessionItem, type Settings,
+  type CurrentUser, type ExamDraft, type ExamItem, type ExamSummary, type ParticipantAction, type Person, type SchoolBoard, type SchoolClass, type SessionAnalysis, type SessionItem, type Settings,
 } from '@/lib/school';
 import { createToken } from '@/lib/session';
 import { scoredAnswers, type Stored } from '@/lib/sync';
@@ -166,6 +168,34 @@ export async function shareExam(user: CurrentUser, { id, userIds }: Body): Promi
   });
 }
 
+// Bank soal
+
+/** Cari di semua ujian yang boleh dibuka guru ini. Gambarnya tidak ikut dikirim. */
+export async function searchQuestions(user: CurrentUser, { query, type, excludeExamId }: Body): Promise<BankItem[]> {
+  staffOnly(user);
+  const sql = await db();
+  const needle = text(query).toLowerCase();
+  const wanted = text(type);
+  const items = await sql<BankItem[]>`
+    select e.id as "examId", q->>'id' as "questionId", e.data->>'title' as "examTitle", e.data->>'subject' as subject,
+      q - 'image' as question, q->>'image' is not null as "hasImage"
+    from exams e, jsonb_array_elements(e.data->'sections') s, jsonb_array_elements(s->'questions') q
+    where ${canEdit(sql, user)} and e.id <> ${text(excludeExamId)} and trim(q->>'prompt') <> ''
+      and (${wanted} = '' or q->>'type' = ${wanted})
+      and strpos(lower(concat_ws(' ', q->>'prompt', e.data->>'title', e.data->>'subject')), ${needle}) > 0
+    order by e.updated_at desc limit ${MAX_RESULTS * 4}`;
+  return uniqueItems(items).slice(0, MAX_RESULTS);
+}
+
+export async function pickFromBank(user: CurrentUser, { refs }: Body): Promise<Picked> {
+  staffOnly(user);
+  if (!Array.isArray(refs) || refs.length > 200) throw new Rejected(400, 'Pilihan soal tidak dikenali.');
+  const wanted = refs.map((r) => ({ examId: text(r?.examId), questionId: text(r?.questionId) }));
+  const sql = await db();
+  const rows = await sql<{ data: Exam }[]>`select e.data from exams e where e.id = any(${[...new Set(wanted.map((r) => r.examId))]}) and ${canEdit(sql, user)}`;
+  return pickQuestions(rows.map((r) => r.data), wanted);
+}
+
 // Kelas
 
 export async function listClasses(user: CurrentUser): Promise<SchoolClass[]> {
@@ -316,6 +346,16 @@ export async function getBoard(user: CurrentUser, { id }: Body): Promise<SchoolB
     manager,
     supervisors,
   };
+}
+
+/** Hanya untuk pembuat sesi dan admin, karena memuat soal dan kuncinya. */
+export async function getAnalysis(user: CurrentUser, { id }: Body): Promise<SessionAnalysis> {
+  const sessionId = await manageSession(user, id);
+  const { exam, name } = await sessionById(sessionId);
+  const sql = await db();
+  const rows = await sql<Pick<AttemptRow, 'progress' | 'late_rejected'>[]>`
+    select progress, late_rejected from attempts where session_id = ${sessionId} and progress->>'finishedAt' is not null`;
+  return { name, analysis: analyzeItems(exam, rows.map((row) => scoredAnswers(row.progress!, row.late_rejected))) };
 }
 
 /** Tambah menit pada bagian yang sedang dikerjakan. */

@@ -28,6 +28,21 @@ export function isAnswered(question: PaperQuestion, answer: Answer | undefined):
   return question.type === 'judgment' && question.statements.every((s) => answer[s.id] !== undefined);
 }
 
+/** Kunci dalam bentuk singkat untuk daftar soal, misalnya "A, C". */
+export function keyText(question: Question): string {
+  switch (question.type) {
+    case 'single':
+    case 'multi': {
+      const ids = question.type === 'single' ? [question.correctId] : question.correctIds;
+      return question.options.flatMap((o, i) => (ids.includes(o.id) ? [LETTERS[i]] : [])).join(', ');
+    }
+    case 'judgment':
+      return question.statements.map((s) => question.labels[s.answer ? 0 : 1]).join(', ');
+    case 'short':
+      return question.accepted.join(' atau ');
+  }
+}
+
 export function blankQuestion(type: QuestionType, from?: Question): Question {
   const base = {
     id: from?.id ?? newId(),

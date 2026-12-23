@@ -5,8 +5,8 @@ import { changePassword, createAccount, listAccounts, login, LOGIN_HOURS, logout
 import { hasDatabase } from '@/lib/server/db';
 import { clientIp, readBody, refuse, reply } from '@/lib/server/http';
 import {
-  actOnParticipant, adminOnly, deleteClass, deleteExam, deleteSession, getBoard, getExam, getSettings, listClasses, listExams, listSessions, listStaff, openSession,
-  saveClass, saveExam, saveSettings, shareExam, updateSession,
+  actOnParticipant, adminOnly, deleteClass, deleteExam, deleteSession, getAnalysis, getBoard, getExam, getSettings, listClasses, listExams, listSessions, listStaff, openSession, pickFromBank,
+  saveClass, saveExam, saveSettings, searchQuestions, shareExam, updateSession,
 } from '@/lib/server/sekolah';
 import { LOGIN_COOKIE } from '@/lib/server/tamu';
 
@@ -25,12 +25,15 @@ const ACTIONS = new Map<string, (user: CurrentUser, body: Body) => Promise<unkno
     'ujian-simpan': saveExam,
     'ujian-hapus': deleteExam,
     'ujian-bagi': shareExam,
+    'bank-cari': searchQuestions,
+    'bank-ambil': pickFromBank,
     'kelas-daftar': listClasses,
     'kelas-simpan': saveClass,
     'kelas-hapus': deleteClass,
     'sesi-daftar': listSessions,
     'sesi-buka': openSession,
     'sesi-papan': getBoard,
+    'sesi-analisis': getAnalysis,
     'sesi-atur': updateSession,
     'sesi-hapus': deleteSession,
     'peserta-tindak': actOnParticipant,

@@ -1,4 +1,5 @@
 /** Bentuk data yang dipertukarkan halaman sekolah dengan server. */
+import type { Analysis } from './item-analysis';
 import type { Board } from './board';
 import type { Exam, Participant } from './types';
 
@@ -73,6 +74,11 @@ export interface SchoolBoard extends Board {
   /** Pembuat sesi dan admin: boleh melihat nilai dan mengatur sesi. */
   manager: boolean;
   supervisors: string[];
+}
+
+export interface SessionAnalysis {
+  name: string;
+  analysis: Analysis;
 }
 
 export interface Settings {

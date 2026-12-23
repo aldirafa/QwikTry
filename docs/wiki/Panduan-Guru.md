@@ -102,6 +102,22 @@ Lewat **Kelola**, pengawas bisa menambah 5 menit atau mengakhiri ujian seorang p
 
 Data siswa dihapus otomatis setelah batas yang diatur admin, bawaannya 6 bulan. Unduh nilainya sebelum itu. Halaman utama mengingatkan mulai 30 hari sebelumnya.
 
+## Memakai lagi soal lama
+
+Di penyusun soal, pilih **Ambil dari bank soal**. Isinya soal dari semua ujian lain yang bisa kamu buka. Soal disalin beserta gambar dan teks bacaannya, jadi mengubahnya tidak mengubah ujian asalnya.
+
+## Analisis soal
+
+Di papan pengawas, pilih **Analisis soal** setelah ada peserta yang selesai.
+
+| Istilah | Artinya |
+| --- | --- |
+| Tingkat kesukaran | Rata-rata nilai peserta di soal itu. Di bawah 30% sukar, di atas 70% mudah |
+| Daya pembeda | Selisih 27% peserta bernilai tertinggi dan terendah. Mulai 0,40 baik, di bawah 0,20 lemah |
+| Perlu dicek | Kuncinya mungkin salah, atau pengecohnya tidak ada yang memilih |
+
+Daya pembeda dihitung mulai 10 peserta. Di bawah 30 peserta, anggap hasilnya petunjuk awal saja.
+
 ## Penilaian
 
 - **Pilihan ganda kompleks:** pilihan benar menambah nilai, pilihan salah mengurangi, dan paling rendah 0.

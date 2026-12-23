@@ -214,4 +214,29 @@ describe.skipIf(!url)('versi sekolah', async () => {
     expect(await status(school.saveSettings(people.siti, { schoolName: 'x', retentionMonths: 1 }))).toBe(403);
     expect(await status(school.saveSettings(people.admin, { schoolName: 'x', retentionMonths: 0 }))).toBe(400);
   });
+
+  test('bank soal hanya mencari di ujian yang boleh dibuka, dan analisis hanya untuk pembuat sesi', async () => {
+    const id = newId();
+    const mine: Exam = { ...tkaExam, id, title: 'Ujian rahasia Siti' };
+    await school.saveExam(people.siti, { exam: mine, rev: 0 });
+    const find = (user: CurrentUser, extra: object = {}) => school.searchQuestions(user, { query: 'rahasia siti', type: '', excludeExamId: '', ...extra });
+
+    const found = await find(people.siti);
+    expect(found).toHaveLength(allQuestions(mine).length);
+    expect(found.every((i) => !('image' in i.question))).toBe(true);
+    expect((await find(people.siti, { type: 'judgment' })).every((i) => i.question.type === 'judgment')).toBe(true);
+    expect(await find(people.siti, { excludeExamId: id })).toEqual([]);
+    expect(await find(people.siti, { query: '%' })).toEqual([]);
+    expect(await find(people.budi)).toEqual([]);
+    expect(await status(find(people.awas))).toBe(403);
+
+    const refs = [{ examId: id, questionId: allQuestions(mine)[0].id }];
+    expect((await school.pickFromBank(people.siti, { refs })).questions).toHaveLength(1);
+    expect((await school.pickFromBank(people.budi, { refs })).questions).toEqual([]);
+
+    const session = await school.openSession(people.siti, { examId: id, name: 'Bank', opensAt: Date.now() - 1000, closesAt: Date.now() + 3_600_000, roster: [], supervisors: [people.awas.id] });
+    expect(await school.getAnalysis(people.siti, { id: session.id })).toMatchObject({ name: 'Bank', analysis: { participants: 0 } });
+    expect(await status(school.getAnalysis(people.awas, { id: session.id }))).toBe(403);
+    expect(await status(school.getAnalysis(people.budi, { id: session.id }))).toBe(404);
+  });
 });
