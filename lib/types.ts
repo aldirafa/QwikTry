@@ -1,99 +1,119 @@
-export type OptionId = string;
+/** Teks soal memakai Markdown; rumus ditulis di antara tanda $...$ (KaTeX). */
+export type RichText = string;
 
-export interface PassageImage {
-  src: string;
-  alt: string;
-  caption?: string;
-}
-
-export interface Passage {
+export interface Choice {
   id: string;
-  title: string;
-  source?: string;
-  paragraphs: string[];
-  image?: PassageImage;
+  text: RichText;
 }
 
 interface BaseQuestion {
   id: string;
-  number: number;
   passageId?: string;
-  context?: string[];
-  contextSource?: string;
-  prompt: string;
-  instruction: string;
+  prompt: RichText;
+  /** URL atau data URL gambar pendukung. */
+  image?: string;
+  imageAlt?: string;
+  points: number;
+  explanation?: RichText;
 }
 
-export interface SingleChoiceQuestion extends BaseQuestion {
+/** Pilihan ganda biasa: tepat satu jawaban benar. */
+export interface SingleQuestion extends BaseQuestion {
   type: 'single';
-  options: { id: OptionId; text: string }[];
-  correctOptionId: OptionId;
-  points?: number;
+  options: Choice[];
+  correctId: string;
 }
 
-export interface MultiChoiceQuestion extends BaseQuestion {
-  type: 'mcma';
-  options: { id: OptionId; text: string }[];
-  correctOptionIds: OptionId[];
+/** Pilihan ganda kompleks model MCMA: lebih dari satu jawaban benar. */
+export interface MultiQuestion extends BaseQuestion {
+  type: 'multi';
+  options: Choice[];
+  correctIds: string[];
 }
 
-export interface TableJudgmentQuestion extends BaseQuestion {
-  type: 'table-judgment';
+/** Pilihan ganda kompleks model kategori: Benar/Salah, Sesuai/Tidak Sesuai, dst. */
+export interface JudgmentQuestion extends BaseQuestion {
+  type: 'judgment';
   labels: [string, string];
-  statements: { id: string; text: string }[];
-  correctJudgments: Record<string, boolean>;
+  /** `answer: true` berarti label pertama yang benar. */
+  statements: (Choice & { answer: boolean })[];
 }
 
-export type Question = SingleChoiceQuestion | MultiChoiceQuestion | TableJudgmentQuestion;
+/** Isian singkat: dinilai otomatis terhadap daftar jawaban yang diterima. */
+export interface ShortQuestion extends BaseQuestion {
+  type: 'short';
+  accepted: string[];
+}
 
-export interface ExamConfig {
+export type Question = SingleQuestion | MultiQuestion | JudgmentQuestion | ShortQuestion;
+export type QuestionType = Question['type'];
+
+export interface Passage {
   id: string;
-  subject: string;
   title: string;
-  durationMinutes: number;
-  passages: Passage[];
+  body: RichText;
+  source?: string;
+}
+
+/** Satu bagian ujian dengan timer sendiri. TKA punya satu, SNBT punya beberapa. */
+export interface Section {
+  id: string;
+  title: string;
+  minutes: number;
   questions: Question[];
 }
 
-export type Answer =
-  | { type: 'single'; selectedOptionId: OptionId | null }
-  | { type: 'mcma'; selectedOptionIds: OptionId[] }
-  | { type: 'table-judgment'; judgments: Record<string, boolean | null> };
+export interface Exam {
+  id: string;
+  title: string;
+  subject: string;
+  passages: Passage[];
+  sections: Section[];
+  shuffleOptions: boolean;
+  /** Jika false, soal kompleks hanya bernilai bila semuanya benar. */
+  partialCredit: boolean;
+  /** Tampilkan kunci dan pembahasan ke peserta setelah selesai. */
+  showReview: boolean;
+}
 
-export type AnswerMap = Record<string, Answer>;
-
-export interface StudentIdentity {
+export interface Participant {
+  number: string;
   name: string;
-  kelas: string;
 }
 
-export type ExamPhase = 'identity' | 'in-progress' | 'submitted';
-
-export function emptyAnswerFor(question: Question): Answer {
-  switch (question.type) {
-    case 'single':
-      return { type: 'single', selectedOptionId: null };
-    case 'mcma':
-      return { type: 'mcma', selectedOptionIds: [] };
-    case 'table-judgment': {
-      const judgments: Record<string, boolean | null> = {};
-      for (const s of question.statements) judgments[s.id] = null;
-      return { type: 'table-judgment', judgments };
-    }
-  }
+/** Jadwal pelaksanaan satu ujian. Token hanya berlaku di antara opensAt dan closesAt. */
+export interface ExamSession {
+  id: string;
+  /** Salinan ujian saat sesi dibuat, supaya edit guru tidak mengubah ujian yang berjalan. */
+  exam: Exam;
+  name: string;
+  token: string;
+  opensAt: number;
+  closesAt: number;
+  /** Kosong berarti siapa pun yang punya token boleh masuk dengan nama sendiri. */
+  roster: Participant[];
+  /** Khusus demo: waktu mulai peserta simulasi. */
+  simulatedSince?: number;
 }
 
-export function isQuestionAnswered(question: Question, answer: Answer | undefined): boolean {
-  if (!answer) return false;
-  switch (question.type) {
-    case 'single':
-      return answer.type === 'single' && answer.selectedOptionId !== null;
-    case 'mcma':
-      return answer.type === 'mcma' && answer.selectedOptionIds.length > 0;
-    case 'table-judgment':
-      return (
-        answer.type === 'table-judgment' &&
-        question.statements.every((s) => answer.judgments[s.id] !== null && answer.judgments[s.id] !== undefined)
-      );
-  }
+export type Answer = string | string[] | Record<string, boolean>;
+export type Answers = Record<string, Answer>;
+
+export interface Attempt {
+  sessionId: string;
+  participant: Participant;
+  seed: number;
+  startedAt: number;
+  sectionIndex: number;
+  sectionStartedAt: number;
+  /** Tambahan waktu dari pengawas untuk bagian yang sedang berjalan. */
+  extraMinutes: number;
+  currentQuestionId: string;
+  answers: Answers;
+  flagged: string[];
+  /** Berapa kali peserta meninggalkan halaman ujian. */
+  leaves: number;
+  away: boolean;
+  lastSeenAt: number;
+  finishedAt: number | null;
 }

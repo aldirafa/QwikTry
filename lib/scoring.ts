@@ -1,89 +1,56 @@
-import type { Answer, AnswerMap, Question } from './types';
+import { allQuestions } from './exam';
+import type { Answer, Answers, Exam, Question } from './types';
 
-interface PointResult {
-  points: number;
-  maxPoints: number;
+const round = (value: number) => Math.round(value * 100) / 100;
+
+/** Samakan penulisan isian: spasi, huruf besar, dan koma desimal tidak memengaruhi nilai. */
+export function normalizeShort(value: string): string {
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .replace(/(\d),(\d)/g, '$1.$2');
 }
 
-function scoreSingle(
-  question: Extract<Question, { type: 'single' }>,
-  answer?: Extract<Answer, { type: 'single' }>,
-): PointResult {
-  const maxPoints = question.points ?? 1;
-  const correct = answer?.selectedOptionId === question.correctOptionId;
-  return { points: correct ? maxPoints : 0, maxPoints };
-}
-
-// Rights-minus-wrongs partial credit: each correctly selected option earns a
-// point, each incorrectly selected option costs a point, floored at 0. This
-// rewards partial answers while still penalizing indiscriminate over-selection.
-function scoreMcma(
-  question: Extract<Question, { type: 'mcma' }>,
-  answer?: Extract<Answer, { type: 'mcma' }>,
-): PointResult {
-  const maxPoints = question.correctOptionIds.length;
-  const correctSet = new Set(question.correctOptionIds);
-  const selected = answer?.selectedOptionIds ?? [];
-  let truePositives = 0;
-  let falsePositives = 0;
-  for (const id of selected) {
-    if (correctSet.has(id)) truePositives += 1;
-    else falsePositives += 1;
-  }
-  const points = Math.max(0, Math.min(maxPoints, truePositives - falsePositives));
-  return { points, maxPoints };
-}
-
-// Each statement is independently judged, so each correctly-judged statement
-// earns one point out of the total number of statements.
-function scoreTableJudgment(
-  question: Extract<Question, { type: 'table-judgment' }>,
-  answer?: Extract<Answer, { type: 'table-judgment' }>,
-): PointResult {
-  const maxPoints = question.statements.length;
-  let points = 0;
-  for (const statement of question.statements) {
-    if (answer?.judgments[statement.id] === question.correctJudgments[statement.id]) points += 1;
-  }
-  return { points, maxPoints };
-}
-
-export function scoreQuestion(question: Question, answer?: Answer): PointResult {
+/** Bagian yang benar, dari 0 sampai 1. */
+function correctness(question: Question, answer: Answer | undefined): number {
+  if (answer === undefined) return 0;
   switch (question.type) {
     case 'single':
-      return scoreSingle(question, answer?.type === 'single' ? answer : undefined);
-    case 'mcma':
-      return scoreMcma(question, answer?.type === 'mcma' ? answer : undefined);
-    case 'table-judgment':
-      return scoreTableJudgment(question, answer?.type === 'table-judgment' ? answer : undefined);
+      return answer === question.correctId ? 1 : 0;
+    case 'multi': {
+      if (!Array.isArray(answer)) return 0;
+      const hits = answer.filter((id) => question.correctIds.includes(id)).length;
+      // Pilihan salah mengurangi nilai, supaya mencentang semuanya tidak menguntungkan.
+      return Math.max(0, (hits - (answer.length - hits)) / question.correctIds.length);
+    }
+    case 'judgment': {
+      if (typeof answer === 'string' || Array.isArray(answer)) return 0;
+      const hits = question.statements.filter((s) => answer[s.id] === s.answer).length;
+      return hits / question.statements.length;
+    }
+    case 'short':
+      return typeof answer === 'string' &&
+        answer.trim() !== '' &&
+        question.accepted.some((a) => normalizeShort(a) === normalizeShort(answer))
+        ? 1
+        : 0;
   }
 }
 
-export interface QuestionResult {
-  question: Question;
-  answer: Answer | undefined;
-  points: number;
-  maxPoints: number;
+export function scoreQuestion(question: Question, answer: Answer | undefined, partialCredit: boolean): number {
+  const ratio = correctness(question, answer);
+  return round((partialCredit || ratio === 1 ? ratio : 0) * question.points);
 }
 
-export interface ExamScore {
-  results: QuestionResult[];
-  earnedPoints: number;
-  totalPoints: number;
+export interface Score {
+  earned: number;
+  total: number;
   percent: number;
 }
 
-export function scoreExam(questions: Question[], answers: AnswerMap): ExamScore {
-  const results: QuestionResult[] = questions.map((question) => {
-    const { points, maxPoints } = scoreQuestion(question, answers[question.id]);
-    return { question, answer: answers[question.id], points, maxPoints };
-  });
-  const earnedPoints = results.reduce((sum, r) => sum + r.points, 0);
-  const totalPoints = results.reduce((sum, r) => sum + r.maxPoints, 0);
-  return {
-    results,
-    earnedPoints,
-    totalPoints,
-    percent: totalPoints === 0 ? 0 : Math.round((earnedPoints / totalPoints) * 100),
-  };
+export function scoreExam(exam: Exam, answers: Answers, questions = allQuestions(exam)): Score {
+  const earned = round(questions.reduce((sum, q) => sum + scoreQuestion(q, answers[q.id], exam.partialCredit), 0));
+  const total = round(questions.reduce((sum, q) => sum + q.points, 0));
+  return { earned, total, percent: total === 0 ? 0 : Math.round((earned / total) * 100) };
 }

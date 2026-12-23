@@ -1,28 +1,45 @@
 {
-  "name": "test-cbt-tka",
-  "version": "0.1.0",
+  "name": "qwiktry",
+  "version": "0.2.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test",
+    "check": "bun run lint && bun run typecheck && bun test"
   },
   "dependencies": {
-    "next": "16.2.12",
-    "react": "19.2.4",
-    "react-dom": "19.2.4",
+    "katex": "^0.19.1",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "react-markdown": "^10.1.0",
-    "remark-gfm": "^4.0.1"
+    "rehype-katex": "^7.0.1",
+    "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "eslint": "^9",
-    "eslint-config-next": "16.2.12",
-    "tailwindcss": "^4",
-    "typescript": "^5"
-  }
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/bun": "^1.5.0",
+    "@types/node": "^20.19.43",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.3",
+    "tailwindcss": "^4.3.5",
+    "typescript": "5"
+  },
+  "overrides": {
+    "katex": "^0.19.1"
+  },
+  "license": "AGPL-3.0-only",
+  "description": "Simulasi CBT untuk latihan TKA dan SNBT, dikerjakan dari HP masing-masing.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aldirafa/QwikTry.git"
+  },
+  "packageManager": "bun@1.4.5"
 }

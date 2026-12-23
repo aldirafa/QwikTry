@@ -2,8 +2,8 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "test-cbt-tka",
-      "runtimeExecutable": "npm",
+      "name": "qwiktry",
+      "runtimeExecutable": "bun",
       "runtimeArgs": ["run", "dev"],
       "port": 3000
     }

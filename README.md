@@ -1,36 +1,52 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# QwikTry
 
-## Getting Started
+Simulasi CBT untuk latihan TKA dan SNBT yang dikerjakan dari HP masing-masing. Guru menempel soal, siswa masuk dengan token, dan pengawas memantau langsung. Tidak perlu lab komputer.
 
-First, run the development server:
+![Papan pengawas QwikTry, dengan bulatan jawaban tiap peserta yang terisi seperti lembar jawab komputer](docs/images/pengawas.png)
+
+> **Status: demo.** Semua data tersimpan di browser yang dipakai, jadi belum bisa untuk ujian sungguhan di beberapa HP. Versi dengan database dan login guru ada di [tahap 2](docs/ROADMAP.md).
+
+## Yang sudah bisa dicoba
+
+| Peran | Yang bisa dilakukan |
+| --- | --- |
+| **Peserta** | Masuk dengan nomor peserta dan token, menandai ragu-ragu, mengatur ukuran huruf, berpindah subtes dengan timer sendiri, melihat nilai dan pembahasan |
+| **Pengawas** | Melihat progres tiap peserta per nomor, tahu siapa terputus atau keluar halaman, menambah waktu, mengunduh nilai (CSV) |
+| **Admin** | Menulis soal dengan pratinjau langsung, menempel soal dari Word, mengatur bobot dan subtes, membuat token berjadwal |
+
+Bentuk soalnya: pilihan ganda, pilihan ganda kompleks, benar/salah (labelnya bisa diganti), dan isian singkat. Rumus ditulis dengan LaTeX, misalnya `$x^2$`.
+
+<img src="docs/images/peserta-hp.png" width="270" alt="Layar ujian di HP: teks bacaan di atas, soal di bawah, dengan pembatas yang bisa digeser">
+
+Di HP, teks dan soal tetap terlihat bersama, atas dan bawah. Pembatasnya bisa digeser. Jika HP diputar mendatar, keduanya menjadi bersebelahan.
+
+## Menjalankan
+
+Butuh [Bun](https://bun.sh) 1.4 atau lebih baru.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
+bun install
 bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Buka <http://localhost:3000>. Untuk mencoba papan pengawas secara langsung, buka **Peserta** dan **Pengawas** di dua tab pada browser yang sama.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Perintah | Fungsi |
+| --- | --- |
+| `bun run check` | Lint, pemeriksaan tipe, dan tes |
+| `bun run build` | Build produksi |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Untuk memasang demo di Vercel, impor repo ini. Tidak ada variabel lingkungan yang perlu diisi.
 
-## Learn More
+## Dokumentasi
 
-To learn more about Next.js, take a look at the following resources:
+- [Panduan guru](docs/PANDUAN-GURU.md): menyusun soal, membuka sesi, dan mengawasi
+- [Rencana dan keputusan](docs/ROADMAP.md): tahap pengerjaan dan alasan di baliknya
+- [Arsitektur](docs/ARSITEKTUR.md): susunan kode dan rancangan versi server
+- [Berkontribusi](CONTRIBUTING.md)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Lisensi
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+[AGPL-3.0](LICENSE). QwikTry boleh dipakai, diubah, dan dipasang siapa saja, termasuk untuk jasa berbayar. Jika kamu menjalankan versi yang sudah diubah sebagai layanan, kode perubahannya wajib dibuka untuk penggunanya.
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+QwikTry adalah proyek independen. Tidak berafiliasi dengan Kemendikdasmen, Pusmendik, atau SNPMB. Skor QwikTry adalah skor mentah latihan, bukan prediksi skor resmi.

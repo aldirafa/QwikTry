@@ -1,18 +1,56 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Dua panel bersebelahan: tablet, laptop, dan HP yang diputar mendatar. */
+@custom-variant split {
+  @media (min-width: 768px) { @slot; }
+  @media (max-width: 767px) and (min-width: 560px) and (orientation: landscape) { @slot; }
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-proxima);
-  --font-mono: var(--font-proxima);
+  --font-sans: var(--font-atkinson), system-ui, sans-serif;
+  --font-display: var(--font-gabarito), var(--font-atkinson), sans-serif;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
+@theme {
+  /* Warna lembar jawab komputer: garis merah muda, pensil gelap, stabilo kuning. */
+  --color-ink: #1f2547;
+  --color-soft: #565c7a;
+  --color-line: #dadde9;
+  --color-canvas: #f4f5fa;
+  --color-rose: #c2255c;
+  --color-rose-deep: #9c1a48;
+  --color-rose-line: #e6a3bb;
+  --color-rose-wash: #fdeff4;
+  --color-marker: #ffd43b;
+  --color-active: #2f55d4;
+  --color-good: #18794e;
+  --color-good-wash: #e6f5ed;
+}
+
+@layer base {
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+  }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-wrap: balance;
+  }
+  button, summary, select, label:has(input) { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible {
+    outline: 3px solid var(--color-active);
+    outline-offset: 2px;
+  }
+  dialog::backdrop { background: rgb(31 37 71 / 0.55); }
+}
+
+/* Garis penanda di tepi lembar jawab komputer. */
+@utility timing-marks {
+  background-image: repeating-linear-gradient(to bottom, var(--color-ink) 0 5px, transparent 5px 18px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { transition: none !important; animation: none !important; }
 }
