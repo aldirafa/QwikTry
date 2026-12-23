@@ -1,0 +1,86 @@
+import type { Exam } from '@/lib/types';
+
+export const quizExam: Exam = {
+  id: 'demo-kuis',
+  title: 'Kuis Sosiologi: Interaksi Sosial',
+  subject: 'Sosiologi',
+  shuffleOptions: true,
+  partialCredit: true,
+  showReview: true,
+  passages: [],
+  sections: [
+    {
+      id: 'kuis-1',
+      title: 'Kuis',
+      minutes: 10,
+      questions: [
+        {
+          id: 'kuis-q1',
+          type: 'multi',
+          points: 2,
+          prompt: 'Manakah yang merupakan syarat terjadinya interaksi sosial?',
+          options: [
+            { id: 'a', text: 'Kontak sosial' },
+            { id: 'b', text: 'Komunikasi' },
+            { id: 'c', text: 'Kesamaan status' },
+            { id: 'd', text: 'Hubungan keluarga' },
+            { id: 'e', text: 'Tempat tinggal yang berdekatan' },
+          ],
+          correctIds: ['a', 'b'],
+          explanation: 'Interaksi sosial membutuhkan kontak sosial dan komunikasi.',
+        },
+        {
+          id: 'kuis-q2',
+          type: 'single',
+          points: 1,
+          prompt: 'Manakah contoh kerja sama berbentuk *bargaining*?',
+          options: [
+            { id: 'a', text: 'Dua sekolah bertukar pelatih basket dan pelatih paduan suara.' },
+            { id: 'b', text: 'Beberapa ekskul bergabung untuk memenangkan calon ketua OSIS yang sama.' },
+            { id: 'c', text: 'Tokoh dari kelompok pengkritik diangkat menjadi pengurus.' },
+            { id: 'd', text: 'Dua perusahaan patungan membangun hotel.' },
+            { id: 'e', text: 'Warga membersihkan selokan bersama.' },
+          ],
+          correctId: 'a',
+          explanation: '*Bargaining* adalah kesepakatan pertukaran barang atau jasa antara dua pihak.',
+        },
+        {
+          id: 'kuis-q3',
+          type: 'judgment',
+          points: 3,
+          prompt: 'Tentukan jenis setiap sumber data berikut.',
+          labels: ['Primer', 'Sekunder'],
+          statements: [
+            { id: 'a', text: 'Hasil wawancara peneliti dengan narasumber', answer: true },
+            { id: 'b', text: 'Laporan statistik yang diterbitkan BPS', answer: false },
+            { id: 'c', text: 'Catatan pengamatan peneliti di lapangan', answer: true },
+          ],
+          explanation: 'Data primer dikumpulkan langsung oleh peneliti. Data sekunder sudah dikumpulkan pihak lain.',
+        },
+        {
+          id: 'kuis-q4',
+          type: 'short',
+          points: 1,
+          prompt: 'Apa sebutan untuk pembauran dua kebudayaan yang menghilangkan ciri khas kebudayaan asli sehingga terbentuk kebudayaan baru?',
+          accepted: ['asimilasi'],
+          explanation: 'Asimilasi melahirkan kebudayaan baru. Pada akulturasi, ciri kebudayaan asli masih terlihat.',
+        },
+        {
+          id: 'kuis-q5',
+          type: 'single',
+          points: 1,
+          prompt: 'Dua kelompok warga meminta tokoh masyarakat membantu perundingan mereka. Tokoh itu hanya memberi saran, dan keputusan tetap di tangan kedua kelompok. Penyelesaian konflik ini disebut …',
+          options: [
+            { id: 'a', text: 'mediasi' },
+            { id: 'b', text: 'arbitrasi' },
+            { id: 'c', text: 'ajudikasi' },
+            { id: 'd', text: 'koersi' },
+            { id: 'e', text: 'stalemate' },
+          ],
+          correctId: 'a',
+          explanation: 'Mediator hanya menjadi penasihat. Pada arbitrasi, pihak ketiga yang membuat keputusan.',
+        },
+      ],
+    },
+  ],
+};
