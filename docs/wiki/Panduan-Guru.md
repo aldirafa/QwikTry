@@ -8,9 +8,11 @@ Akunmu dibuat admin sekolah. Kata sandi darinya harus diganti saat pertama masuk
 
 Ujian buatanmu hanya terlihat olehmu dan admin. Pilih **Bagikan** agar guru lain bisa ikut mengedit. Mereka akan melihat soal beserta kuncinya.
 
-## Menempel soal dari Word
+## Mengimpor soal dari Word
 
-Di halaman **Admin**, pilih **Buat ujian**, lalu **Tempel soal**. Tipe soal dikenali dari bentuk tulisannya:
+Di halaman **Admin**, pilih **Buat ujian**, lalu **Impor soal**. Pilih berkas `.docx`, atau tempel teksnya. Berkasnya dibaca di browsermu saja, tidak dikirim ke mana pun.
+
+Tipe soal dikenali dari bentuk tulisannya:
 
 ```text
 1. Ibu kota Provinsi Jawa Barat adalah …
@@ -41,7 +43,22 @@ Kunci: 32
 | Baris `- pernyataan (Benar)` atau `(Salah)` | Benar/Salah |
 | Kunci tanpa pilihan | Isian singkat. Pisahkan beberapa jawaban dengan `atau` |
 
-Nomor soal harus berurutan. Gambar dan teks bacaan ditambahkan setelah soal masuk.
+Nomor soal harus berurutan. **Selalu periksa hasilnya**, terutama kunci yang ditebak.
+
+### Yang dikenali dari berkas .docx
+
+- Nomor dan huruf otomatis, tabel, gambar, pangkat, dan rumus dari menu **Insert > Equation**.
+- Kunci di bawah soal, di akhir dokumen, atau dari satu pilihan yang diberi warna atau dicetak tebal.
+- Tabel pernyataan dengan dua kolom terakhir Benar dan Salah, lalu tanda centang di salah satunya.
+- Teks bacaan yang diawali kalimat seperti "Bacalah teks berikut untuk soal nomor 1 sampai 3".
+
+### Yang belum bisa
+
+- Rumus MathType dan Equation 3.0. Ketik ulang, atau tempel sebagai foto.
+- Grafik dan bentuk yang digambar langsung di Word. Simpan sebagai gambar dulu.
+- Berkas `.doc` lama dan PDF. Untuk `.doc`, simpan ulang sebagai `.docx`.
+
+Halaman impor memberi tahu soal mana yang perlu dibetulkan.
 
 ## Teks di sebelah soal
 

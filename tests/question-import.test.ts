@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { parsePastedQuestions } from '@/lib/paste-import';
+import { parsePastedQuestions } from '@/lib/question-import';
 
 test('mengenali keempat tipe soal', () => {
   const { questions, warnings } = parsePastedQuestions(`

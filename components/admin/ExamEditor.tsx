@@ -7,7 +7,7 @@ import { Button, ButtonLink, Dialog, Field, inputClass } from '@/components/ui';
 import { allQuestions, blankQuestion, examProblems, newId, QUESTION_TYPES } from '@/lib/exam';
 import type { Answer, Exam, Passage, Question, Section } from '@/lib/types';
 import { ImageField } from './ImageField';
-import { PasteDialog } from './PasteDialog';
+import { ImportDialog } from './ImportDialog';
 import { QuestionForm } from './QuestionForm';
 
 /** Daftar soal cukup satu baris teks polos, tanpa tanda tebal dan miring. */
@@ -62,7 +62,7 @@ interface EditorProps {
 
 export function ExamEditor({ exam, save, backHref, status, failed = false, sessionDialog, canOpen = true }: EditorProps) {
   const [selectedId, setSelectedId] = useState<string | null>(allQuestions(exam)[0]?.id ?? null);
-  const [pasteInto, setPasteInto] = useState<string | null>(null);
+  const [importInto, setImportInto] = useState<string | null>(null);
   const [passageId, setPassageId] = useState<string | null>(null);
   const [opening, setOpening] = useState(false);
   const form = useRef<HTMLElement>(null);
@@ -80,11 +80,13 @@ export function ExamEditor({ exam, save, backHref, status, failed = false, sessi
   const changePassage = (id: string, patch: Partial<Passage>) =>
     change({ passages: exam.passages.map((p) => (p.id === id ? { ...p, ...patch } : p)) });
 
-  function addQuestions(sectionId: string, questions: Question[]) {
-    const target = exam.sections.find((s) => s.id === sectionId)!;
-    changeSection(sectionId, { questions: [...target.questions, ...questions] });
+  function addQuestions(sectionId: string, questions: Question[], passages: Passage[] = []) {
+    change({
+      passages: [...exam.passages, ...passages],
+      sections: exam.sections.map((s) => (s.id === sectionId ? { ...s, questions: [...s.questions, ...questions] } : s)),
+    });
     setSelectedId(questions[0].id);
-    setPasteInto(null);
+    setImportInto(null);
   }
 
   function select(id: string) {
@@ -179,7 +181,7 @@ export function ExamEditor({ exam, save, backHref, status, failed = false, sessi
               </ol>
               <div className="mt-2 grid grid-cols-2 gap-2">
                 <Button className="px-2 text-sm" onClick={() => addQuestions(s.id, [blankQuestion('single')])}>Tambah soal</Button>
-                <Button className="px-2 text-sm" onClick={() => setPasteInto(s.id)}>Tempel soal</Button>
+                <Button className="px-2 text-sm" onClick={() => setImportInto(s.id)}>Impor soal</Button>
               </div>
               {exam.sections.length > 1 && s.questions.length === 0 && (
                 <Button tone="danger" className="mt-2 w-full text-sm" onClick={() => change({ sections: exam.sections.filter((other) => other.id !== s.id) })}>Hapus bagian kosong</Button>
@@ -240,16 +242,16 @@ export function ExamEditor({ exam, save, backHref, status, failed = false, sessi
         ) : (
           <div className="rounded-xl border-2 border-dashed border-rose-line p-8 text-center xl:col-span-2">
             <h2 className="text-xl">Mulai dari soal pertama</h2>
-            <p className="mx-auto mt-1 max-w-md text-soft">Sudah punya soal di Word? Salin semuanya lalu tempel di sini. Tipe soal dan kuncinya dikenali otomatis.</p>
+            <p className="mx-auto mt-1 max-w-md text-soft">Sudah punya soal di Word? Pilih berkasnya, atau salin dan tempel. Tipe soal dan kuncinya dikenali otomatis.</p>
             <div className="mt-5 flex flex-wrap justify-center gap-2">
-              <Button tone="primary" onClick={() => setPasteInto(exam.sections[0].id)}>Tempel soal</Button>
+              <Button tone="primary" onClick={() => setImportInto(exam.sections[0].id)}>Impor soal</Button>
               <Button onClick={() => addQuestions(exam.sections[0].id, [blankQuestion('single')])}>Tulis satu per satu</Button>
             </div>
           </div>
         )}
       </div>
 
-      {pasteInto && <PasteDialog onAdd={(questions) => addQuestions(pasteInto, questions)} onClose={() => setPasteInto(null)} />}
+      {importInto && <ImportDialog onAdd={(questions, passages) => addQuestions(importInto, questions, passages)} onClose={() => setImportInto(null)} />}
       {opening && sessionDialog(() => setOpening(false))}
       {passage && (
         <Dialog title="Teks bacaan" onClose={() => setPassageId(null)}>
