@@ -19,7 +19,7 @@ const ROLES = [
   },
   {
     name: 'Admin',
-    text: 'Tempel soal dari Word, atur waktu dan bobot, lalu buat token untuk satu kelas.',
+    text: 'Impor soal dari Word, atur waktu dan bobot, lalu buat token untuk satu kelas.',
     action: 'Susun soal',
     href: '/admin',
   },

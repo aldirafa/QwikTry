@@ -52,7 +52,8 @@ Bagian 3, untuk pemasangan:
 
 ### Tahap 3: AI dan impor
 
-- [ ] Impor dari Word (.docx) dan foto
+- [x] Impor dari Word (.docx), termasuk nomor otomatis, tabel, gambar, dan rumus
+- [ ] Impor dari foto, memakai AI
 - [ ] AI menyusun draf dari teks, dokumen, atau foto, dengan API key milik sekolah
 - [ ] Guru wajib memeriksa setiap draf sebelum bisa dipakai
 - [ ] Bank soal dan analisis butir soal
