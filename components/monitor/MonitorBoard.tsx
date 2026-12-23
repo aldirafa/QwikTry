@@ -33,8 +33,8 @@ function AnswerSheet({ exam, attempt }: { exam: Exam; attempt?: Attempt }) {
         return (
           <span
             key={q.id}
-            className={`grid size-6 place-items-center rounded-full border-[1.5px] text-xs font-bold ${
-              doubtful ? 'border-marker bg-marker' : answered ? 'border-ink bg-ink text-white' : 'border-rose-line text-rose-deep/70'
+            className={`grid size-6 place-items-center rounded-full border-[1.5px] text-xs font-bold transition duration-500 ease-spring ${
+              doubtful ? 'border-marker bg-marker' : answered ? 'border-ink bg-ink text-white' : 'scale-85 border-rose-line text-rose-deep/70'
             } ${current ? 'ring-2 ring-active ring-offset-1' : ''}`}
           >
             {i + 1}

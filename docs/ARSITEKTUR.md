@@ -44,6 +44,18 @@ Admin       ──┘           (satu server per sekolah)
 - Setiap jawaban ditulis ke HP dulu, lalu dikirim lewat antrean yang mencoba ulang. Pengiriman ganda aman karena setiap perubahan punya nomor urut.
 - Papan pengawas mengambil data berkala setiap beberapa detik, tanpa WebSocket. Lebih sederhana dipasang dan lebih tahan jaringan sekolah.
 
+## Gerak
+
+Animasi harus menjawab "apa yang baru berubah?". Kalau tidak menjawab itu, jangan ditambahkan.
+
+- Soal berikutnya masuk dari kanan, sebelumnya dari kiri, supaya arah pindahnya terasa.
+- Bulatan terisi saat jawaban tercatat, di layar peserta dan di papan pengawas.
+- Garis pemindai lewat sebelum nilai muncul.
+- Semua di bawah satu detik, tidak ada yang berulang, dan timer tidak pernah berkedip agar peserta tidak panik.
+- Semuanya mati jika pengguna memilih *reduce motion*.
+
+Definisinya ada di `app/globals.css`.
+
 ## Browser
 
 Tampilan memakai Tailwind CSS 4, yang butuh Chrome 111, Safari 16.4, atau Firefox 128 ke atas. HP yang lebih lama perlu memperbarui browsernya.

@@ -18,6 +18,9 @@ const SNAPS = [
 export function SplitPane({ first, second }: { first: ReactNode; second: ReactNode }) {
   const container = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState(45);
+  const [dragging, setDragging] = useState(false);
+  // Panel meluncur saat tombol ditekan, tetapi menempel di jari saat digeser.
+  const glide = dragging ? '' : 'transition-[flex-grow] duration-250 ease-out';
 
   // Tombol Teks/Soal hanya ada di HP tegak. Saat HP diputar, pastikan kedua panel terlihat lagi.
   useEffect(() => {
@@ -49,7 +52,7 @@ export function SplitPane({ first, second }: { first: ReactNode; second: ReactNo
         tabIndex={0}
         inert={size === 0}
         style={{ flexBasis: 0, flexGrow: size }}
-        className="min-h-0 min-w-0 overflow-y-auto overscroll-contain bg-white"
+        className={`min-h-0 min-w-0 overflow-y-auto overscroll-contain bg-white ${glide}`}
       >
         <div className="p-4 split:p-6">{first}</div>
       </section>
@@ -61,30 +64,43 @@ export function SplitPane({ first, second }: { first: ReactNode; second: ReactNo
         aria-valuenow={size}
         tabIndex={0}
         onKeyDown={onKeyDown}
-        onPointerDown={(event) => event.currentTarget.setPointerCapture(event.pointerId)}
+        onPointerDown={(event) => {
+          event.currentTarget.setPointerCapture(event.pointerId);
+          setDragging(true);
+        }}
         onPointerMove={drag}
-        className="relative z-10 flex h-11 shrink-0 cursor-row-resize touch-none items-center justify-center gap-1 border-y border-line bg-canvas select-none split:h-auto split:w-4 split:cursor-col-resize split:border-x split:border-y-0"
+        onLostPointerCapture={() => setDragging(false)}
+        className={`group relative z-10 flex h-12 shrink-0 cursor-row-resize touch-none items-center justify-between border-y border-line px-2 select-none split:h-auto split:w-4 split:cursor-col-resize split:justify-center split:border-x split:border-y-0 split:px-0 ${dragging ? 'bg-line' : 'bg-canvas'}`}
       >
-        <span aria-hidden="true" className="absolute top-1 h-1 w-10 rounded-full bg-soft/40 split:static split:h-10 split:w-1" />
-        <div className="mt-1.5 flex split:hidden" onPointerDown={(event) => event.stopPropagation()}>
-          {SNAPS.map((snap) => (
+        <span aria-hidden="true" className="flex h-full flex-1 items-center gap-2 pl-2 text-sm font-semibold text-soft split:hidden">
+          <svg viewBox="0 0 16 20" className="h-5 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4 6l4-4 4 4M4 14l4 4 4-4M2 10h12" />
+          </svg>
+          Geser
+        </span>
+        <span aria-hidden="true" className={`hidden h-10 w-1 rounded-full transition-colors split:block ${dragging ? 'bg-active' : 'bg-soft/40 group-hover:bg-active'}`} />
+        <div className="flex split:hidden" onPointerDown={(event) => event.stopPropagation()}>
+          {SNAPS.map((snap) => {
+            const active = snap.value === 45 ? size > 0 && size < 100 : size === snap.value;
+            return (
             <button
               key={snap.label}
               type="button"
-              aria-pressed={size === snap.value}
+              aria-pressed={active}
               onClick={() => setSize(snap.value)}
-              className={`h-9 rounded-md px-3 text-sm font-semibold ${size === snap.value ? 'bg-ink text-white' : 'text-soft'}`}
+              className={`h-9 rounded-md px-3 text-sm font-semibold transition-colors ${active ? 'bg-ink text-white' : 'text-soft'}`}
             >
               {snap.label}
             </button>
-          ))}
+            );
+          })}
         </div>
       </div>
       <section
         aria-label="Soal"
         inert={size === 100}
         style={{ flexBasis: 0, flexGrow: 100 - size }}
-        className="min-h-0 min-w-0 overflow-hidden"
+        className={`min-h-0 min-w-0 overflow-hidden ${glide}`}
       >
         {second}
       </section>

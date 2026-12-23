@@ -47,6 +47,7 @@ export function ExamRunner({ session, attempt }: { session: ExamSession; attempt
   const online = useOnline();
   const [textSize, setTextSize] = useState(0);
   const [panel, setPanel] = useState<'list' | 'finish' | null>(null);
+  const [direction, setDirection] = useState<'next' | 'prev' | null>(null);
   const [sure, setSure] = useState(false);
 
   const { sessionId, participant } = attempt;
@@ -73,6 +74,7 @@ export function ExamRunner({ session, attempt }: { session: ExamSession; attempt
 
   const goTo = (position: number) => {
     setPanel(null);
+    setDirection(position === index ? null : position > index ? 'next' : 'prev');
     update((a) => ({ ...a, currentQuestionId: questions[position].id }));
   };
 
@@ -82,8 +84,8 @@ export function ExamRunner({ session, attempt }: { session: ExamSession; attempt
   }
 
   const questionPane = (
-    <div key={question.id} className="h-full overflow-y-auto overscroll-contain bg-white" tabIndex={0} role="group" aria-label={`Soal nomor ${index + 1}`}>
-      <div className={`p-4 split:p-6 ${passage ? '' : 'mx-auto max-w-3xl'}`}>
+    <div key={question.id} className="h-full overflow-x-hidden overflow-y-auto overscroll-contain bg-white" tabIndex={0} role="group" aria-label={`Soal nomor ${index + 1}`}>
+      <div className={`p-4 split:p-6 ${direction ? 'animate-next' : ''} ${direction === 'prev' ? '[--from:-1.75rem]' : ''} ${passage ? '' : 'mx-auto max-w-3xl'}`}>
         <QuestionView
           question={question}
           answer={attempt.answers[question.id]}
@@ -135,7 +137,7 @@ export function ExamRunner({ session, attempt }: { session: ExamSession; attempt
         <p
           role="timer"
           aria-label="Sisa waktu"
-          className={`shrink-0 rounded-lg px-2.5 py-1.5 font-display text-lg font-bold tabular-nums ${remaining < 60_000 ? 'bg-rose text-white' : 'bg-canvas'}`}
+          className={`shrink-0 rounded-lg px-2.5 py-1.5 font-display text-lg font-bold tabular-nums transition-colors duration-700 ${remaining < 60_000 ? 'bg-rose text-white' : 'bg-canvas'}`}
         >
           <span className="mr-2 hidden font-sans text-sm font-normal md:inline">Sisa waktu</span>
           {formatClock(remaining)}
@@ -151,7 +153,7 @@ export function ExamRunner({ session, attempt }: { session: ExamSession; attempt
       </header>
 
       {!online && (
-        <p role="status" className="shrink-0 bg-marker px-4 py-1.5 text-center text-sm font-semibold">
+        <p role="status" className="shrink-0 animate-rise bg-marker px-4 py-1.5 text-center text-sm font-semibold">
           Internet terputus. Lanjutkan saja, jawabanmu tersimpan di perangkat ini.
         </p>
       )}
@@ -170,7 +172,7 @@ export function ExamRunner({ session, attempt }: { session: ExamSession; attempt
           <span className="max-sm:hidden">Soal sebelumnya</span>
         </Button>
         <label
-          className={`flex min-h-11 items-center justify-center gap-1.5 rounded-lg border-2 px-1 font-semibold whitespace-nowrap max-sm:text-[0.95rem] has-focus-visible:outline-3 has-focus-visible:outline-active sm:justify-self-center sm:px-5 ${
+          className={`flex min-h-11 items-center justify-center gap-1.5 rounded-lg border-2 px-1 font-semibold whitespace-nowrap transition-colors max-sm:text-[0.95rem] has-focus-visible:outline-3 has-focus-visible:outline-active sm:justify-self-center sm:px-5 ${
             flagged ? 'border-marker bg-marker' : 'border-marker bg-white'
           }`}
         >
