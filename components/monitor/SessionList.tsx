@@ -1,14 +1,14 @@
 'use client';
 
 import { ButtonLink, Loading } from '@/components/ui';
-import { useDemo, useNow } from '@/hooks/useDemo';
+import { useNow } from '@/hooks/useBrowser';
+import { useDemo } from '@/hooks/useDemo';
 import { sessionPhase } from '@/lib/session';
-import type { ExamSession } from '@/lib/types';
 
 const time = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-const PHASES = { upcoming: 'Belum dibuka', open: 'Token berlaku', closed: 'Token ditutup' };
+export const PHASES = { upcoming: 'Belum dibuka', open: 'Token berlaku', closed: 'Token ditutup' };
 
-export function sessionWindow(session: ExamSession): string {
+export function sessionWindow(session: { opensAt: number; closesAt: number }): string {
   return `${time.format(session.opensAt)} sampai ${time.format(session.closesAt)}`;
 }
 

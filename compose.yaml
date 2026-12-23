@@ -1,0 +1,62 @@
+# Satu server untuk satu sekolah. Dijalankan oleh pemasangan/pasang.sh, yang juga mengisi .env.
+name: qwiktry
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: qwiktry
+      POSTGRES_DB: qwiktry
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Jalankan pemasangan/pasang.sh dulu}
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD', 'pg_isready', '--username=qwiktry', '--host=127.0.0.1']
+      interval: 5s
+      retries: 20
+
+  app:
+    build: .
+    image: qwiktry
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://qwiktry:${DB_PASSWORD}@db:5432/qwiktry
+      KODE_PEMASANGAN: ${KODE_PEMASANGAN:?Jalankan pemasangan/pasang.sh dulu}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Mengurus HTTPS, termasuk membuat dan memperbarui sertifikatnya.
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?Jalankan pemasangan/pasang.sh dulu}
+    ports: ['80:80', '443:443', '443:443/udp']
+    volumes:
+      - ./pemasangan/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+    depends_on:
+      app:
+        condition: service_healthy
+
+  cadangan:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      PGHOST: db
+      PGUSER: qwiktry
+      PGDATABASE: qwiktry
+      PGPASSWORD: ${DB_PASSWORD}
+    volumes:
+      - ./cadangan:/cadangan
+      - ./pemasangan/cadangkan.sh:/cadangkan.sh:ro
+    command: ['sh', '-c', 'while true; do sh /cadangkan.sh; sleep 86400; done']
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db:
+  caddy:

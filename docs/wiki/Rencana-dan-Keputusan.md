@@ -36,19 +36,19 @@ Bagian 1, ujian tahan internet putus:
 
 Bagian 2, untuk guru dan pengawas:
 
-- [ ] Login dengan peran admin sekolah, guru, dan pengawas
-- [ ] Penyusun soal dan pembuatan sesi memakai database
-- [ ] Papan pengawas: tambah waktu, tanda "terkirim terlambat", izin ganti gawai
-- [ ] Peserta yang terkunci saat internet putus bisa melanjutkan jika pengawas menambah waktu
+- [x] Login dengan peran admin sekolah, guru, dan pengawas
+- [x] Penyusun soal dan pembuatan sesi memakai database
+- [x] Papan pengawas: tambah waktu, buka lagi, tanda "terkirim terlambat", izin ganti gawai
+- [x] Peserta yang terkunci saat internet putus bisa melanjutkan jika pengawas menambah waktu
 
 Bagian 3, untuk pemasangan:
 
-- [ ] Pemasangan lewat Docker Compose, termasuk HTTPS
-- [ ] Penghapusan data peserta otomatis setelah batas waktu
-- [ ] Pencadangan dan pemulihan
-- [ ] Pembatasan percobaan login dan token
+- [x] Pemasangan lewat Docker Compose, termasuk HTTPS
+- [x] Penghapusan data peserta otomatis setelah batas waktu
+- [x] Pencadangan dan pemulihan
+- [x] Pembatasan percobaan login dan token
 
-**Selesai jika** 40 HP bisa menyelesaikan satu ujian dengan internet yang putus 2 menit di tengah jalan, tanpa satu jawaban pun hilang.
+**Selesai jika** 40 HP bisa menyelesaikan satu ujian dengan internet yang putus 2 menit di tengah jalan, tanpa satu jawaban pun hilang. Sudah lolos dengan 40 browser di satu komputer. Dengan 40 HP sungguhan dilakukan di tahap 4.
 
 ### Tahap 3: AI dan impor
 
@@ -61,7 +61,8 @@ Bagian 3, untuk pemasangan:
 
 - [ ] Satu kelas, satu sekolah
 - [ ] Perbaikan dari temuan uji coba
-- [ ] Panduan pemasangan untuk jasa instalasi
+- [x] Panduan pemasangan untuk jasa instalasi
+- [ ] Pemasangan pertama di VPS sungguhan
 
 ## Keputusan
 
@@ -81,6 +82,9 @@ Bagian 3, untuk pemasangan:
 | Login guru | Username dan kata sandi buatan admin sekolah | Tidak perlu layanan email. Google Workspace atau Microsoft 365 dikerjakan per kasus |
 | Waktu habis saat internet putus | Terkunci tepat waktu di gawai, dikirim nanti dengan tanda terlambat | Jam gawai bisa diakali, jadi pengawas yang memutuskan |
 | Ganti gawai | Harus diizinkan pengawas | Mencegah nomor peserta dipakai orang lain. Jawaban yang belum terkirim tidak ikut pindah |
+| Kepemilikan soal | Guru hanya melihat ujiannya sendiri dan yang dibagikan. Admin melihat semua | Soal ujian tidak mudah bocor antarguru |
+| Akun pengawas | Hanya papan pantau sesi yang ditugaskan, tanpa soal, kunci, dan nilai | Pengawas sering bukan guru mata pelajarannya |
+| Daftar siswa | Disimpan per kelas, hanya nomor dan nama, dipakai bersama semua guru | Tidak perlu menempel ulang setiap ujian |
 | Data siswa | Dihapus otomatis setelah 6 bulan, bisa diubah sekolah | Cukup untuk satu semester |
 | Pembahasan di versi sekolah | Muncul setelah token berakhir dan semua peserta selesai | Peserta yang selesai duluan tidak bisa membagikan kuncinya |
 | AI | Pilihan, bukan syarat. Key disimpan terenkripsi di server | Guru tanpa key tetap bisa memakai semuanya |

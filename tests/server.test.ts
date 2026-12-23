@@ -33,7 +33,6 @@ describe.skipIf(!url)('server ujian', async () => {
   afterAll(async () => {
     const sql = await db();
     await sql`delete from sessions where token = ${token}`;
-    await sql.end();
   });
 
   test('memeriksa data tidak mengunci nomor', async () => {

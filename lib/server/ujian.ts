@@ -3,17 +3,17 @@ import { createHash } from 'node:crypto';
 import type postgres from 'postgres';
 import { startAttempt } from '@/lib/attempt';
 import { allQuestions, totalMinutes } from '@/lib/exam';
-import { Rejected, type ClaimReply, type Seat, type StartReply, type SyncReply } from '@/lib/exam-client';
+import { Rejected, type ClaimReply, type MoveReply, type Seat, type StartReply, type SyncReply } from '@/lib/exam-client';
 import { toPaper } from '@/lib/paper';
 import { reportOf, type Report } from '@/lib/scoring';
 import { cleanToken, findSeat } from '@/lib/session';
-import { mergeProgress, progressOf, type Stored } from '@/lib/sync';
+import { progressOf, receive, scoredAnswers, type Stored } from '@/lib/sync';
 import type { Attempt, Exam, ExamSession, Participant } from '@/lib/types';
 import { db } from './db';
 
 const MINUTE = 60_000;
 
-interface AttemptRow {
+export interface AttemptRow {
   id: string;
   session_id: string;
   number: string;
@@ -21,6 +21,10 @@ interface AttemptRow {
   device_hash: string;
   progress: Stored | null;
   extra: number[];
+  round: number;
+  late_rejected: boolean | null;
+  move_hash: string | null;
+  last_seen_at: Date;
 }
 
 interface SessionRow extends Omit<ExamSession, 'opensAt' | 'closesAt'> {
@@ -28,20 +32,22 @@ interface SessionRow extends Omit<ExamSession, 'opensAt' | 'closesAt'> {
   closes_at: Date;
 }
 
-const hash = (key: string) => createHash('sha256').update(key).digest('hex');
+export const hash = (key: string) => createHash('sha256').update(key).digest('hex');
 const numberKey = (number: string) => number.trim().toLowerCase();
-const asJson = (value: unknown) => value as postgres.JSONValue;
-const text = (value: unknown, max = 100) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
+export const asJson = (value: unknown) => value as postgres.JSONValue;
+export const text = (value: unknown, max = 100) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
 
 function deviceKey(value: unknown): string {
   if (typeof value !== 'string' || !/^[0-9a-f]{64}$/.test(value)) throw new Rejected(401, 'Gawai ini tidak dikenali.');
   return hash(value);
 }
 
-// Isi sesi tidak pernah berubah setelah dibuat, jadi aman disimpan di memori. Tanpa ini,
+// Soal sesi tidak pernah berubah setelah dibuat, jadi aman disimpan di memori. Tanpa ini,
 // setiap jawaban peserta memaksa server membaca ulang seluruh soal dan gambarnya.
 const sessions = new Map<string, ExamSession>();
 const MAX_CACHED = 20;
+/** Panggil setelah jadwal sesi diubah atau sesinya dihapus. */
+export const forgetSession = (id: string) => void sessions.delete(id);
 
 function remember({ opens_at, closes_at, ...row }: SessionRow): ExamSession {
   const session = { ...row, opensAt: opens_at.getTime(), closesAt: closes_at.getTime() };
@@ -50,11 +56,12 @@ function remember({ opens_at, closes_at, ...row }: SessionRow): ExamSession {
   return session;
 }
 
-async function sessionById(id: string): Promise<ExamSession> {
+export async function sessionById(id: string): Promise<ExamSession> {
   const cached = sessions.get(id);
   if (cached) return cached;
   const sql = await db();
   const [row] = await sql<SessionRow[]>`select id, token, name, exam, roster, opens_at, closes_at from sessions where id = ${id}`;
+  if (!row) throw new Rejected(404, 'Sesi ini sudah tidak ada.');
   return remember(row);
 }
 
@@ -62,16 +69,28 @@ async function seatFor(rawToken: unknown, rawNumber: unknown): Promise<{ session
   const sql = await db();
   const token = cleanToken(text(rawToken));
   const rows = await sql<{ id: string }[]>`select id from sessions where token = ${token}`;
-  const found = findSeat(await Promise.all(rows.map((row) => sessionById(row.id))), token, text(rawNumber), Date.now());
-  if (!found.ok) throw new Rejected(404, found.reason);
-  const [existing] = await sql<AttemptRow[]>`
-    select * from attempts where session_id = ${found.session.id} and number_key = ${numberKey(found.participant.number)}`;
-  return { ...found, existing };
+  const candidates = await Promise.all(rows.map((row) => sessionById(row.id)));
+  const attemptFor = async (session: ExamSession, participant: Participant) => {
+    const [row] = await sql<AttemptRow[]>`
+      select * from attempts where session_id = ${session.id} and number_key = ${numberKey(participant.number)}`;
+    return row as AttemptRow | undefined;
+  };
+  const now = Date.now();
+  const found = findSeat(candidates, token, text(rawNumber), now);
+  if (found.ok) return { ...found, existing: await attemptFor(found.session, found.participant) };
+
+  // Token hanya mengatur kapan boleh mulai. Yang sudah mulai tetap boleh kembali setelah token berakhir.
+  for (const session of candidates.filter((s) => s.closesAt <= now)) {
+    const past = findSeat([session], token, text(rawNumber), session.closesAt - 1);
+    const existing = past.ok ? await attemptFor(session, past.participant) : undefined;
+    if (past.ok && existing?.progress) return { ...past, existing };
+  }
+  throw new Rejected(404, found.reason);
 }
 
 function assertSameDevice(existing: AttemptRow | undefined, device: string | null) {
   if (existing && existing.device_hash !== device)
-    throw new Rejected(409, 'Nomor ini sudah dipakai di gawai atau browser lain. Pakai gawai yang tadi, atau hubungi pengawas.');
+    throw new Rejected(409, 'Nomor ini sudah dipakai di gawai atau browser lain.');
 }
 
 type Body = Record<string, unknown>;
@@ -117,7 +136,19 @@ async function attemptOf(device: string): Promise<AttemptRow | undefined> {
   return row;
 }
 
-function toAttempt(row: AttemptRow, progress: Stored): Attempt {
+/** Minta pindah gawai. Baru berlaku setelah pengawas mengizinkan. */
+export async function pindah({ token, number, key }: Body): Promise<MoveReply> {
+  const device = deviceKey(key);
+  const { existing } = await seatFor(token, number);
+  if (!existing) throw new Rejected(404, 'Nomor ini belum dipakai. Masuk seperti biasa.');
+  const sql = await db();
+  if (existing.device_hash !== device) await sql`update attempts set move_hash = ${device} where id = ${existing.id}`;
+  return { code: moveCode(device) };
+}
+
+export const moveCode = (device: string) => String(parseInt(device.slice(0, 8), 16) % 1000).padStart(3, '0');
+
+export function toAttempt(row: AttemptRow, progress: Stored): Attempt {
   return {
     ...progressOf(progress),
     sessionId: row.session_id,
@@ -125,7 +156,7 @@ function toAttempt(row: AttemptRow, progress: Stored): Attempt {
     seed: progress.seed,
     startedAt: progress.startedAt,
     extraMinutes: row.extra[progress.sectionIndex] ?? 0,
-    lastSeenAt: Date.now(),
+    lastSeenAt: row.last_seen_at.getTime(),
   };
 }
 
@@ -138,16 +169,16 @@ export async function mulai({ key }: Body): Promise<StartReply> {
   const session = await sessionById(claimed.session_id);
   const participant = { number: claimed.number, name: claimed.name };
   const fresh = startAttempt(session, participant, Date.now(), Math.floor(Math.random() * 2 ** 31));
-  const initial: Stored = { ...progressOf(fresh), seed: fresh.seed, startedAt: fresh.startedAt, rev: 0, late: [] };
+  const initial: Stored = { ...progressOf(fresh), seed: fresh.seed, startedAt: fresh.startedAt, rev: 0, late: {} };
   const [row] = await sql<AttemptRow[]>`
     update attempts set progress = coalesce(progress, ${sql.json(asJson(initial))}), last_seen_at = now()
     where id = ${claimed.id} returning *`;
   const progress = row.progress!;
-  return { attempt: toAttempt(row, progress), extra: row.extra, rev: progress.rev, now: Date.now() };
+  return { attempt: toAttempt(row, progress), extra: row.extra, rev: progress.rev, round: row.round, now: Date.now() };
 }
 
 /** Terima kemajuan peserta. Tanpa `progress`, ini hanya kabar bahwa gawainya masih tersambung. */
-export async function kirim({ key, rev, progress }: Body): Promise<SyncReply> {
+export async function kirim({ key, rev, progress, round, ranOut }: Body): Promise<SyncReply> {
   const device = deviceKey(key);
   const sql = await db();
   if (typeof rev !== 'number' || !Number.isSafeInteger(rev)) throw new Rejected(400, 'Kiriman tidak dikenali.');
@@ -158,12 +189,21 @@ export async function kirim({ key, rev, progress }: Body): Promise<SyncReply> {
     if (!row) throw new Rejected(401, 'Gawai ini tidak dikenali.');
     const stored = row.progress!;
     const now = Date.now();
-    if (progress === undefined || rev <= stored.rev) return { rev: stored.rev, extra: row.extra, now };
-
-    const merged = mergeProgress(stored, rev, progress, (await sessionById(row.session_id)).exam, row.extra, now);
-    if (merged !== stored) await tx`update attempts set progress = ${tx.json(asJson(merged))} where id = ${row.id}`;
-    // Setelah selesai, kiriman baru diabaikan tetapi tetap dijawab "sudah" agar gawai berhenti mencoba.
-    return { rev: Math.max(rev, merged.rev), extra: row.extra, now };
+    const known = typeof round === 'number' ? round : 0;
+    let next = { stored, round: row.round };
+    if (progress !== undefined && rev > stored.rev) {
+      const { exam } = await sessionById(row.session_id);
+      next = receive(stored, row.round, { rev, round: known, progress, ranOut: ranOut === true }, exam, row.extra, now);
+      if (next.stored !== stored) await tx`update attempts set progress = ${tx.json(asJson(next.stored))}, round = ${next.round} where id = ${row.id}`;
+    }
+    return {
+      // Setelah selesai, kiriman baru diabaikan tetapi tetap dijawab "sudah" agar gawai berhenti mencoba.
+      rev: Math.max(rev, next.stored.rev),
+      extra: row.extra,
+      round: next.round,
+      now,
+      attempt: known < next.round ? toAttempt(row, next.stored) : undefined,
+    };
   });
 }
 
@@ -185,14 +225,13 @@ export async function hasil({ key }: Body): Promise<Result> {
       and created_at > ${new Date(Date.now() - (totalMinutes(session.exam) + 60) * MINUTE)}
     ) as busy`;
   const safe = session.exam.showReview && Date.now() >= session.closesAt && !busy;
-  return { report: reportOf(session.exam, row.progress.answers), review: safe ? session.exam : null };
+  return { report: reportOf(session.exam, scoredAnswers(row.progress, row.late_rejected)), review: safe ? session.exam : null };
 }
 
-/** Buat sesi langsung dari berkas ujian. Halaman guru menyusul bersama login. */
-export async function createSession(session: ExamSession): Promise<void> {
+export async function createSession(session: ExamSession, createdBy: string | null = null): Promise<void> {
   const sql = await db();
   await sql`
-    insert into sessions (id, token, name, exam, roster, opens_at, closes_at)
-    values (${session.id}, ${session.token}, ${session.name}, ${sql.json(asJson(session.exam))}, ${sql.json(asJson(session.roster))},
-            ${new Date(session.opensAt)}, ${new Date(session.closesAt)})`;
+    insert into sessions (id, token, name, exam, exam_title, roster, opens_at, closes_at, created_by)
+    values (${session.id}, ${session.token}, ${session.name}, ${sql.json(asJson(session.exam))}, ${session.exam.title}, ${sql.json(asJson(session.roster))},
+            ${new Date(session.opensAt)}, ${new Date(session.closesAt)}, ${createdBy})`;
 }

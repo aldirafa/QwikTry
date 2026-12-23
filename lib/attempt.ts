@@ -55,10 +55,11 @@ export function catchUp(attempt: Attempt, exam: Paper, now: number): Attempt {
   return current;
 }
 
-export type AttemptStatus = 'absent' | 'working' | 'away' | 'offline' | 'finished';
+export type AttemptStatus = 'absent' | 'ready' | 'working' | 'away' | 'offline' | 'finished';
 
 export const STATUS_LABELS: Record<AttemptStatus, string> = {
   absent: 'Belum masuk',
+  ready: 'Bersiap',
   working: 'Mengerjakan',
   away: 'Keluar halaman',
   offline: 'Terputus',

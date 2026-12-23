@@ -1,9 +1,11 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Button, Loading, Logo } from '@/components/ui';
 import { browserDevice } from '@/lib/browser-device';
 import { createExamClient, isDelivered, type ClientState } from '@/lib/exam-client';
+import { cleanToken } from '@/lib/session';
 import type { Result } from '@/lib/server/ujian';
 import type { Attempt } from '@/lib/types';
 import { ExamRunner } from './ExamRunner';
@@ -90,7 +92,21 @@ function Finished({ title, attempt }: { title: string; attempt: Attempt }) {
 export function ExamDevice() {
   const { loaded, saved, paper, link } = useClient();
   if (!loaded) return <Loading />;
-  if (!saved?.attempt) return <JoinForm check={client.check} begin={client.begin} />;
+  if (!saved?.attempt) {
+    return (
+      <JoinForm
+        initialToken={cleanToken(new URLSearchParams(window.location.search).get('token') ?? '').slice(0, 6)}
+        check={client.check}
+        begin={client.begin}
+        requestMove={client.requestMove}
+        extra={() => (
+          <p className="border-t border-line pt-3 text-sm text-soft">
+            Guru atau pengawas? <Link href="/masuk" prefetch={false} className="font-semibold text-ink underline decoration-rose-line decoration-2 underline-offset-4">Masuk di sini</Link>
+          </p>
+        )}
+      />
+    );
+  }
 
   const { attempt } = saved;
   if (attempt.finishedAt !== null && isDelivered(saved)) return <Finished title={paper?.title ?? saved.sessionName} attempt={attempt} />;

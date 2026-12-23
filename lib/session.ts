@@ -13,7 +13,7 @@ const sameNumber = (a: string, b: string) => a.trim().toLowerCase() === b.trim()
 
 export type SessionPhase = 'upcoming' | 'open' | 'closed';
 
-export function sessionPhase(session: ExamSession, now: number): SessionPhase {
+export function sessionPhase(session: Pick<ExamSession, 'opensAt' | 'closesAt'>, now: number): SessionPhase {
   if (now < session.opensAt) return 'upcoming';
   return now < session.closesAt ? 'open' : 'closed';
 }

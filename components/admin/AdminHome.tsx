@@ -10,7 +10,7 @@ import { downloadFile, fileSlug } from '@/lib/download';
 import { allQuestions, blankExam, examProblems, totalMinutes } from '@/lib/exam';
 import { parseExamFile, serializeExam } from '@/lib/exam-file';
 import type { Exam } from '@/lib/types';
-import { SessionDialog } from './SessionDialog';
+import { DemoSessionDialog } from './DemoSessionDialog';
 
 export function AdminHome() {
   const state = useDemo();
@@ -94,7 +94,7 @@ export function AdminHome() {
         <Button onClick={resetDemo}>Kembalikan data demo</Button>
       </div>
 
-      {opening && <SessionDialog exam={opening} onClose={() => setOpening(null)} />}
+      {opening && <DemoSessionDialog exam={opening} onClose={() => setOpening(null)} />}
       {deleting && (
         <Dialog title="Hapus ujian?" onClose={() => setDeleting(null)}>
           <p>

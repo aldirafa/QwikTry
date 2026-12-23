@@ -6,14 +6,14 @@ import { allQuestions } from '@/lib/exam';
 import { createExamClient, Rejected, type Device, type Saved } from '@/lib/exam-client';
 import { toPaper } from '@/lib/paper';
 import { createRandom } from '@/lib/random';
-import { LATE_GRACE, mergeProgress, progressOf, type Stored } from '@/lib/sync';
+import { LATE_GRACE, mergeProgress, progressOf, receive, scoredAnswers, type Stored } from '@/lib/sync';
 import type { Answer, Exam, Paper, PaperQuestion } from '@/lib/types';
 
 const NOW = 1_800_000_000_000;
 const MINUTE = 60_000;
 
 const attemptFor = (exam: Exam) => startAttempt({ id: 's', exam }, { number: '1', name: 'Ani' }, NOW, 7);
-const storedFor = (exam: Exam): Stored => ({ ...progressOf(attemptFor(exam)), seed: 7, startedAt: NOW, rev: 0, late: [] });
+const storedFor = (exam: Exam): Stored => ({ ...progressOf(attemptFor(exam)), seed: 7, startedAt: NOW, rev: 0, late: {} });
 
 function anyAnswer(q: PaperQuestion, pick: number): Answer {
   if (q.type === 'single') return q.options[pick % q.options.length].id;
@@ -69,11 +69,11 @@ describe('mergeProgress', () => {
   test('jawaban yang datang setelah waktu habis diterima dan ditandai terlambat', () => {
     const deadline = NOW + snbtExam.sections[0].minutes * MINUTE;
     const patch = { answers: { [first.id]: answer } };
-    expect(send(base, patch, deadline + LATE_GRACE).late).toEqual([]);
+    expect(send(base, patch, deadline + LATE_GRACE).late).toEqual({});
     const late = send(base, patch, deadline + LATE_GRACE + 1);
-    expect(late.late).toEqual([first.id]);
+    expect(late.late).toEqual({ [first.id]: null });
     expect(late.answers[first.id]).toEqual(answer);
-    expect(send(base, patch, deadline + LATE_GRACE + 1, 1, [5]).late).toEqual([]);
+    expect(send(base, patch, deadline + LATE_GRACE + 1, 1, [5]).late).toEqual({});
   });
 
   test('setelah selesai tidak ada yang berubah', () => {
@@ -87,7 +87,7 @@ describe('mergeProgress', () => {
 function world(exam: Exam, seed: number) {
   const random = createRandom(seed);
   const timers: { at: number; run: () => void }[] = [];
-  const w = { now: NOW, online: true, loss: 0, stored: null as Stored | null, extra: [] as number[], posts: 0, clockSkew: 0 };
+  const w = { now: NOW, online: true, loss: 0, stored: null as Stored | null, extra: [] as number[], posts: 0, clockSkew: 0, round: 0 };
   let disk: string | null = null;
   let paper: Paper | null = null;
   let owner: string | null = null;
@@ -106,7 +106,7 @@ function world(exam: Exam, seed: number) {
       return () => void (timers.includes(timer) && timers.splice(timers.indexOf(timer), 1));
     },
     async post(action, body) {
-      const { key, rev, progress } = body as { key: string; rev: number; progress?: unknown };
+      const { key, rev, progress, round, ranOut } = body as { key: string; rev: number; round: number; ranOut?: boolean; progress?: unknown };
       w.posts++;
       if (!w.online || random() < w.loss) throw new Error('jaringan');
       if (action === 'siapkan') {
@@ -114,13 +114,14 @@ function world(exam: Exam, seed: number) {
         owner = key;
       } else if (owner !== key) throw new Rejected(401, 'asing');
       if (action === 'mulai') w.stored ??= { ...storedFor(exam), sectionStartedAt: w.now, startedAt: w.now };
-      if (action === 'kirim' && progress) w.stored = mergeProgress(w.stored!, rev, progress, exam, w.extra, w.now);
+      if (action === 'kirim') Object.assign(w, receive(w.stored!, w.round, { rev, round, progress, ranOut }, exam, w.extra, w.now));
       // Balasan juga bisa hilang, padahal server sudah mencatatnya.
       if (random() < w.loss) throw new Error('balasan hilang');
+      const attempt = () => ({ ...attemptFor(exam), ...progressOf(w.stored!) });
       const replies: Record<string, () => unknown> = {
         siapkan: () => ({ sessionName: 'Sesi', paper: toPaper(exam) }),
-        mulai: () => ({ attempt: { ...attemptFor(exam), ...progressOf(w.stored!) }, extra: w.extra, rev: w.stored!.rev, now: w.now }),
-        kirim: () => ({ rev: Math.max(rev, w.stored!.rev), extra: w.extra, now: w.now }),
+        mulai: () => ({ attempt: attempt(), extra: w.extra, rev: w.stored!.rev, round: w.round, now: w.now }),
+        kirim: () => ({ rev: Math.max(rev, w.stored!.rev), extra: w.extra, round: w.round, now: w.now, attempt: round < w.round ? attempt() : undefined }),
       };
       return structuredClone(replies[action]()) as never;
     },
@@ -186,7 +187,7 @@ describe('klien ujian', () => {
     await advance(25_000);
     expect(client.getState().link).toBe('ok');
     expect(w.stored!.answers).toEqual(answers);
-    expect(w.stored!.late).toEqual([]);
+    expect(w.stored!.late).toEqual({});
   });
 
   test('jam gawai yang salah satu jam tidak mengubah sisa waktu', async () => {
@@ -203,6 +204,67 @@ describe('klien ujian', () => {
     w.extra = [5];
     await advance(12_000);
     expect(client.getState().saved!.attempt!.extraMinutes).toBe(5);
+  });
+
+  test('waktu habis saat internet putus, lalu pengawas menambah waktu: ujian terbuka lagi', async () => {
+    const { w, begin, advance } = world(tkaExam, 5);
+    const client = await begin();
+    const [first, second] = allQuestions(toPaper(tkaExam));
+    w.online = false;
+    client.update((a) => ({ ...a, answers: { [first.id]: anyAnswer(first, 1) } }));
+    await advance(tkaExam.sections[0].minutes * MINUTE + 1000);
+    client.update((a) => catchUp(a, tkaExam, client.now()));
+    expect(client.getState().saved!.attempt!.finishedAt).not.toBeNull();
+    w.extra = [10];
+    w.online = true;
+    await advance(20_000);
+    expect(client.getState().saved!.attempt!.finishedAt).toBeNull();
+    expect(w.stored!.finishedAt).toBeNull();
+    client.update((a) => ({ ...a, answers: { ...a.answers, [second.id]: anyAnswer(second, 1) } }));
+    await advance(5_000);
+    expect(Object.keys(w.stored!.answers)).toEqual([first.id, second.id]);
+    client.update((a) => ({ ...a, finishedAt: client.now() }));
+    await advance(5_000);
+    expect(w.stored!.finishedAt).not.toBeNull();
+  });
+
+  test('menekan selesai sendiri tidak dibuka lagi oleh tambahan waktu', async () => {
+    const { w, begin, advance } = world(tkaExam, 6);
+    const client = await begin();
+    w.extra = [5];
+    client.update((a) => ({ ...a, finishedAt: client.now() }));
+    await advance(5_000);
+    expect(w.stored!.finishedAt).not.toBeNull();
+    expect(w.round).toBe(0);
+  });
+
+  test('pengawas membuka lagi ujian yang sudah selesai', async () => {
+    const { w, begin, advance } = world(tkaExam, 7);
+    const client = await begin();
+    client.update((a) => ({ ...a, finishedAt: client.now() }));
+    await advance(5_000);
+    Object.assign(w, { stored: { ...w.stored!, finishedAt: null }, round: w.round + 1 });
+    await advance(20_000);
+    expect(client.getState().saved!.attempt!.finishedAt).toBeNull();
+  });
+
+  test('diakhiri pengawas saat terputus: jawaban di gawai tetap menyusul, ditandai terlambat', async () => {
+    const { w, begin, advance } = world(tkaExam, 8);
+    const client = await begin();
+    const [first] = allQuestions(toPaper(tkaExam));
+    w.online = false;
+    client.update((a) => ({ ...a, answers: { [first.id]: anyAnswer(first, 1) } }));
+    await advance(5_000);
+    Object.assign(w, { stored: { ...w.stored!, finishedAt: w.now, forced: true }, round: 1 });
+    const end = w.now;
+    await advance(120_000);
+    w.online = true;
+    await advance(20_000);
+    expect(w.stored!.answers[first.id]).toEqual(anyAnswer(first, 1));
+    expect(w.stored!.late).toEqual({ [first.id]: null });
+    expect(w.stored!.finishedAt).toBe(end);
+    expect(scoredAnswers(w.stored!, true)).toEqual({});
+    expect(client.getState().saved!.attempt!.finishedAt).toBe(end);
   });
 
   test('gawai yang diganti berhenti mengirim dan tidak menghapus jawaban', async () => {

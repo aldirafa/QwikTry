@@ -83,28 +83,32 @@ export function Logo() {
   );
 }
 
-/** Kerangka halaman admin dan pengawas. */
-export function Workspace({ role, children }: { role: 'admin' | 'pengawas'; children: ReactNode }) {
-  const link = (href: string, label: string, active: boolean) => (
-    <Link
-      href={href}
-      aria-current={active ? 'page' : undefined}
-      className={`flex min-h-11 items-center border-b-2 px-1 font-semibold ${active ? 'border-rose' : 'border-transparent text-soft hover:text-ink'}`}
-    >
-      {label}
-    </Link>
-  );
+export interface NavLink {
+  href: string;
+  label: string;
+  active: boolean;
+}
+
+/** Kerangka halaman kerja: menu di atas, isi di bawah. */
+export function Shell({ links, aside, children }: { links: NavLink[]; aside: ReactNode; children: ReactNode }) {
   return (
     <>
       <header className="border-b border-line bg-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-1 px-4 pt-2 sm:px-6">
           <Logo />
-          <nav className="flex gap-5" aria-label="Peran">
-            {link('/admin', 'Admin', role === 'admin')}
-            {link('/pengawas', 'Pengawas', role === 'pengawas')}
-            {link('/peserta', 'Peserta', false)}
+          <nav className="flex gap-5 max-sm:order-last max-sm:w-full" aria-label="Menu">
+            {links.map(({ href, label, active }) => (
+              <Link
+                key={href}
+                href={href}
+                aria-current={active ? 'page' : undefined}
+                className={`flex min-h-11 items-center border-b-2 px-1 font-semibold ${active ? 'border-rose' : 'border-transparent text-soft hover:text-ink'}`}
+              >
+                {label}
+              </Link>
+            ))}
           </nav>
-          <p className="ml-auto hidden text-sm text-soft md:block">Mode demo: data hanya tersimpan di browser ini</p>
+          <div className="ml-auto text-sm text-soft">{aside}</div>
         </div>
       </header>
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">{children}</main>
@@ -112,6 +116,22 @@ export function Workspace({ role, children }: { role: 'admin' | 'pengawas'; chil
   );
 }
 
+/** Halaman admin dan pengawas di demo. */
+export function Workspace({ role, children }: { role: 'admin' | 'pengawas'; children: ReactNode }) {
+  return (
+    <Shell
+      links={[
+        { href: '/admin', label: 'Admin', active: role === 'admin' },
+        { href: '/pengawas', label: 'Pengawas', active: role === 'pengawas' },
+        { href: '/peserta', label: 'Peserta', active: false },
+      ]}
+      aside={<p className="hidden md:block">Mode demo: data hanya tersimpan di browser ini</p>}
+    >
+      {children}
+    </Shell>
+  );
+}
+
 export function Loading() {
-  return <p className="p-8 text-center text-soft">Memuat data demo…</p>;
+  return <p className="p-8 text-center text-soft">Memuat…</p>;
 }

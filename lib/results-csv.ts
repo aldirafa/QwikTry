@@ -1,6 +1,5 @@
-import { attemptStatus, STATUS_LABELS } from './attempt';
-import { scoreExam } from './scoring';
-import type { Attempt, Exam, Participant } from './types';
+import { STATUS_LABELS } from './attempt';
+import type { BoardRow } from './board';
 
 /** Kutip nilai, dan cegah nama seperti "=RUMUS()" dijalankan Excel. */
 function cell(value: string | number): string {
@@ -8,22 +7,25 @@ function cell(value: string | number): string {
   return `"${text.replace(/"/g, '""')}"`;
 }
 
-export function resultsCsv(exam: Exam, rows: { participant: Participant; attempt?: Attempt }[], now: number): string {
-  const header = ['Nomor', 'Nama', 'Status', ...exam.sections.map((s) => s.title), 'Skor', 'Skor maksimal', 'Persen', 'Keluar halaman'];
-  const lines = rows.map(({ participant, attempt }) => {
-    const answers = attempt?.answers ?? {};
-    const score = scoreExam(exam, answers);
-    return [
-      participant.number,
-      participant.name,
-      STATUS_LABELS[attemptStatus(attempt, now)],
-      ...exam.sections.map((s) => (attempt ? scoreExam(exam, answers, s.questions).earned : '')),
-      attempt ? score.earned : '',
-      score.total,
-      attempt ? score.percent : '',
-      attempt?.leaves ?? '',
-    ];
-  });
+function lateNote({ late, lateRejected }: BoardRow): string {
+  if (late.length === 0) return '';
+  const verdict = lateRejected === null ? 'belum diputuskan' : lateRejected ? 'tidak dihitung' : 'dihitung';
+  return `Soal ${late.join(' ')} (${verdict})`;
+}
+
+export function resultsCsv(sectionTitles: string[], rows: BoardRow[]): string {
+  const header = ['Nomor', 'Nama', 'Status', ...sectionTitles, 'Skor', 'Skor maksimal', 'Persen', 'Keluar halaman', 'Terkirim terlambat'];
+  const lines = rows.map((row) => [
+    row.number,
+    row.name,
+    STATUS_LABELS[row.status],
+    ...sectionTitles.map((_, i) => row.sectionScores[i] ?? ''),
+    row.score?.earned ?? '',
+    row.score?.total ?? '',
+    row.score?.percent ?? '',
+    row.score ? row.leaves : '',
+    lateNote(row),
+  ]);
   // BOM membuat Excel membaca huruf beraksen dengan benar.
   return '\uFEFF' + [header, ...lines].map((line) => line.map(cell).join(',')).join('\r\n');
 }
