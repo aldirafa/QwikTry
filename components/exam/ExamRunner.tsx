@@ -2,11 +2,10 @@
 
 import { useEffect, useState, type ReactNode } from 'react';
 import { Button, Dialog } from '@/components/ui';
-import { useNow, useOnline } from '@/hooks/useDemo';
+import { useNow } from '@/hooks/useDemo';
 import { catchUp, closeSection, formatClock, remainingMs } from '@/lib/attempt';
-import { updateAttempt } from '@/lib/demo/store';
 import { isAnswered } from '@/lib/exam';
-import type { Attempt, ExamSession } from '@/lib/types';
+import type { Attempt, Paper } from '@/lib/types';
 import { PassageView } from './PassageView';
 import { QuestionView } from './QuestionView';
 import { SplitPane } from './SplitPane';
@@ -41,19 +40,24 @@ function Count({ value, children }: { value: number; children: ReactNode }) {
   );
 }
 
-export function ExamRunner({ session, attempt }: { session: ExamSession; attempt: Attempt }) {
-  const { exam } = session;
-  const now = useNow();
-  const online = useOnline();
+interface RunnerProps {
+  exam: Paper;
+  attempt: Attempt;
+  /** Harus stabil antar-render. Perubahan diabaikan setelah ujian selesai. */
+  update: (change: (attempt: Attempt) => Attempt) => void;
+  /** Selisih jam server terhadap jam gawai. */
+  offset?: number;
+  /** Pemberitahuan di bawah kepala halaman, misalnya saat internet putus. */
+  notice?: ReactNode;
+}
+
+export function ExamRunner({ exam, attempt, update, offset = 0, notice }: RunnerProps) {
+  const now = useNow() + offset;
   const [textSize, setTextSize] = useState(0);
   const [panel, setPanel] = useState<'list' | 'finish' | null>(null);
   const [direction, setDirection] = useState<'next' | 'prev' | null>(null);
   const [sure, setSure] = useState(false);
 
-  const { sessionId, participant } = attempt;
-  const [update] = useState(() => (change: (attempt: Attempt) => Attempt) =>
-    updateAttempt(sessionId, participant.number, (a) => (a.finishedAt === null ? change(a) : a)),
-  );
   usePresence(update);
 
   const section = exam.sections[attempt.sectionIndex];
@@ -61,8 +65,8 @@ export function ExamRunner({ session, attempt }: { session: ExamSession; attempt
   const remaining = remainingMs(attempt, exam, now);
   const timeUp = remaining <= 0;
   useEffect(() => {
-    if (timeUp) update((a) => catchUp(a, exam, Date.now()));
-  }, [timeUp, update, exam]);
+    if (timeUp) update((a) => catchUp(a, exam, Date.now() + offset));
+  }, [timeUp, update, exam, offset]);
 
   const { questions } = section;
   const index = Math.max(0, questions.findIndex((q) => q.id === attempt.currentQuestionId));
@@ -105,7 +109,7 @@ export function ExamRunner({ session, attempt }: { session: ExamSession; attempt
         <div className="min-w-0 leading-tight">
           <p className="truncate font-semibold">{section.title}</p>
           <p className="truncate text-sm text-soft">
-            {exam.sections.length > 1 ? `Subtes ${attempt.sectionIndex + 1} dari ${exam.sections.length}` : participant.name}
+            {exam.sections.length > 1 ? `Subtes ${attempt.sectionIndex + 1} dari ${exam.sections.length}` : attempt.participant.name}
           </p>
         </div>
         <div role="group" aria-label="Ukuran huruf soal" className="ml-auto hidden items-center sm:flex">
@@ -152,10 +156,8 @@ export function ExamRunner({ session, attempt }: { session: ExamSession; attempt
         </Button>
       </header>
 
-      {!online && (
-        <p role="status" className="shrink-0 animate-rise bg-marker px-4 py-1.5 text-center text-sm font-semibold">
-          Internet terputus. Lanjutkan saja, jawabanmu tersimpan di perangkat ini.
-        </p>
+      {notice && (
+        <p role="status" className="shrink-0 animate-rise bg-marker px-4 py-1.5 text-center text-sm font-semibold">{notice}</p>
       )}
 
       <main className="flex min-h-0 flex-1 flex-col" style={{ fontSize: TEXT_SIZES[textSize] }}>
@@ -258,7 +260,7 @@ export function ExamRunner({ session, attempt }: { session: ExamSession; attempt
               disabled={!sure}
               onClick={() => {
                 closePanel();
-                update((a) => closeSection(a, exam, Date.now()));
+                update((a) => closeSection(a, exam, Date.now() + offset));
               }}
             >
               {nextSection ? 'Akhiri subtes' : 'Selesaikan ujian'}

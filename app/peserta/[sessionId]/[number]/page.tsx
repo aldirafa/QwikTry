@@ -1,19 +1,27 @@
 'use client';
 
-import { use } from 'react';
+import { use, useCallback } from 'react';
 import { ExamRunner } from '@/components/exam/ExamRunner';
 import { ResultView } from '@/components/exam/ResultView';
 import { ButtonLink, Loading } from '@/components/ui';
-import { useDemo } from '@/hooks/useDemo';
-import { findAttempt } from '@/lib/demo/store';
+import { useDemo, useOnline } from '@/hooks/useDemo';
+import { findAttempt, updateAttempt } from '@/lib/demo/store';
+import { reportOf } from '@/lib/scoring';
+import type { Attempt } from '@/lib/types';
 
 export default function Page({ params }: PageProps<'/peserta/[sessionId]/[number]'>) {
-  const { sessionId, number } = use(params);
+  const { sessionId, number: rawNumber } = use(params);
+  const number = decodeURIComponent(rawNumber);
   const state = useDemo();
+  const online = useOnline();
+  const update = useCallback(
+    (change: (attempt: Attempt) => Attempt) => updateAttempt(sessionId, number, (a) => (a.finishedAt === null ? change(a) : a)),
+    [sessionId, number],
+  );
   if (!state) return <Loading />;
 
   const session = state.sessions.find((s) => s.id === sessionId);
-  const attempt = findAttempt(state, sessionId, decodeURIComponent(number));
+  const attempt = findAttempt(state, sessionId, number);
   if (!session || !attempt) {
     return (
       <main className="mx-auto max-w-md px-4 py-16 text-center">
@@ -24,8 +32,21 @@ export default function Page({ params }: PageProps<'/peserta/[sessionId]/[number
     );
   }
   return attempt.finishedAt === null ? (
-    <ExamRunner session={session} attempt={attempt} />
+    <ExamRunner
+      exam={session.exam}
+      attempt={attempt}
+      update={update}
+      notice={!online && 'Internet terputus. Lanjutkan saja, jawabanmu tersimpan di perangkat ini.'}
+    />
   ) : (
-    <ResultView exam={session.exam} attempt={attempt} />
+    <ResultView
+      title={session.exam.title}
+      attempt={attempt}
+      report={reportOf(session.exam, attempt.answers)}
+      review={session.exam.showReview ? session.exam : null}
+    >
+      <ButtonLink href="/" tone="ink">Kembali ke halaman utama</ButtonLink>
+      <ButtonLink href={`/pengawas/${attempt.sessionId}`}>Lihat di papan pengawas</ButtonLink>
+    </ResultView>
   );
 }
