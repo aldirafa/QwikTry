@@ -135,7 +135,7 @@ export function ExamRunner({ session, attempt }: { session: ExamSession; attempt
 
       {!online && (
         <p role="status" className="shrink-0 bg-marker px-4 py-1.5 text-center text-sm font-semibold">
-          Internet terputus. Lanjutkan saja, jawabanmu tersimpan di HP ini.
+          Internet terputus. Lanjutkan saja, jawabanmu tersimpan di perangkat ini.
         </p>
       )}
 

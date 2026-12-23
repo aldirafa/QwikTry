@@ -1,6 +1,6 @@
 # Panduan guru
 
-> Di demo, semua yang kamu buat hanya ada di browser yang kamu pakai. Siswa di HP lain belum bisa masuk ke sesimu.
+> Di demo, semua yang kamu buat hanya ada di browser yang kamu pakai. Siswa di perangkat lain belum bisa masuk ke sesimu.
 
 ## Menempel soal dari Word
 

@@ -44,9 +44,9 @@ export default function Home() {
       <main className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
         <section className="grid items-center gap-8 py-6 lg:grid-cols-2 lg:gap-14 lg:py-14">
           <div>
-            <h1 className="text-5xl leading-[1.02] font-extrabold tracking-tight sm:text-6xl">Latihan TKA dan SNBT langsung dari HP siswa</h1>
+            <h1 className="text-5xl leading-[1.02] font-extrabold tracking-tight sm:text-6xl">Latihan TKA dan SNBT dari gawai siswa sendiri</h1>
             <p className="mt-5 max-w-lg text-lg leading-relaxed text-soft">
-              Guru menyiapkan soal, siswa masuk dengan token, pengawas memantau. Tidak perlu lab komputer.
+              Guru menyiapkan soal, siswa masuk dengan token dari HP, tablet, atau laptop, dan pengawas memantau. Tidak perlu lab komputer.
             </p>
             <div className="mt-6 flex flex-wrap gap-2">
               <ButtonLink href={ROLES[0].href} tone="primary">Coba kerjakan ujian</ButtonLink>
@@ -89,7 +89,7 @@ export default function Home() {
           <p className="mt-3 max-w-2xl leading-relaxed text-white/85">
             QwikTry gratis dan sumber terbuka. Versi untuk sekolah, dengan database dan login guru, sedang dikerjakan. Halaman ini menunjukkan cara kerjanya nanti.
           </p>
-          <ButtonLink href={`${REPO}/blob/main/docs/ROADMAP.md`} className="mt-5 border-transparent">Lihat rencananya</ButtonLink>
+          <ButtonLink href={`${REPO}/blob/main/docs/wiki/Rencana-dan-Keputusan.md`} className="mt-5 border-transparent">Lihat rencananya</ButtonLink>
         </section>
       </main>
       <footer className="border-t border-line bg-white">

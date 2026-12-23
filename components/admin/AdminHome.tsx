@@ -27,14 +27,16 @@ export function AdminHome() {
     router.push(`/admin/ujian/${exam.id}`);
   }
 
-  async function importFile(file: File | undefined) {
-    if (!file) return;
-    try {
-      saveExam(parseExamFile(await file.text()));
-      setError('');
-    } catch (cause) {
-      setError((cause as Error).message);
+  async function importFiles(files: File[]) {
+    const failures: string[] = [];
+    for (const file of files) {
+      try {
+        saveExam(parseExamFile(await file.text()));
+      } catch (cause) {
+        failures.push(`${file.name}: ${(cause as Error).message}`);
+      }
     }
+    setError(failures.join(' '));
   }
 
   return (
@@ -49,9 +51,10 @@ export function AdminHome() {
           ref={fileInput}
           type="file"
           accept=".json,application/json"
+          multiple
           hidden
           onChange={(event) => {
-            void importFile(event.target.files?.[0]);
+            void importFiles([...(event.target.files ?? [])]);
             event.target.value = '';
           }}
         />

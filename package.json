@@ -36,7 +36,7 @@
     "katex": "^0.19.1"
   },
   "license": "AGPL-3.0-only",
-  "description": "Simulasi CBT untuk latihan TKA dan SNBT, dikerjakan dari HP masing-masing.",
+  "description": "Simulasi CBT sumber terbuka untuk latihan TKA dan SNBT dari gawai siswa.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/aldirafa/QwikTry.git"

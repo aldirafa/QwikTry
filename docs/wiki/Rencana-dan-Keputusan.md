@@ -4,7 +4,7 @@ Dokumen ini acuan arah QwikTry. Kalau ada keputusan yang berubah, ubah di sini j
 
 ## Tujuan
 
-Guru SMA bisa menyiapkan latihan bergaya TKA dan SNBT sendiri, lalu siswa mengerjakannya dari HP. Dipakai untuk ujian kelas maupun kuis singkat.
+Guru SMA bisa menyiapkan latihan bergaya TKA dan SNBT sendiri, lalu siswa mengerjakannya dari HP, tablet, atau laptop. Dipakai untuk ujian kelas maupun kuis singkat.
 
 **Di luar cakupan untuk saat ini:** SD dan SMP, skor setara IRT, janji "anti-curang", dan satu server bersama untuk banyak sekolah.
 
@@ -18,6 +18,7 @@ Guru SMA bisa menyiapkan latihan bergaya TKA dan SNBT sendiri, lalu siswa menger
 - [x] Alur peserta, pengawas, dan admin tanpa login
 - [x] Tempel soal dari Word tanpa AI
 - [x] Tes otomatis dan CI
+- [x] Wiki terbit otomatis dari `docs/wiki`
 - [ ] Hapus font komersial dari riwayat git
 - [ ] Pasang demo di Vercel
 - [ ] Coba demo di beberapa HP Android dan iPhone asli

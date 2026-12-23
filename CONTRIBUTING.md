@@ -1,6 +1,6 @@
 # Berkontribusi
 
-1. Untuk perubahan besar, buka issue dulu. Cek juga [rencana dan keputusan](docs/ROADMAP.md).
+1. Untuk perubahan besar, buka issue dulu. Cek juga [rencana dan keputusan](docs/wiki/Rencana-dan-Keputusan.md).
 2. Jalankan `bun install`, lalu `bun dev`.
 3. Sebelum membuat pull request, jalankan `bun run build` dan `bun run check`.
 

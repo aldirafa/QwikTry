@@ -1,10 +1,10 @@
 # QwikTry
 
-Simulasi CBT untuk latihan TKA dan SNBT yang dikerjakan dari HP masing-masing. Guru menempel soal, siswa masuk dengan token, dan pengawas memantau langsung. Tidak perlu lab komputer.
+Simulasi CBT sumber terbuka untuk latihan TKA dan SNBT dari gawai siswa: HP, tablet, atau laptop. Guru menempel soal, siswa masuk dengan token, dan pengawas memantau langsung. Tidak perlu lab komputer.
 
 ![Papan pengawas QwikTry, dengan bulatan jawaban tiap peserta yang terisi seperti lembar jawab komputer](docs/images/pengawas.png)
 
-> **Status: demo.** Semua data tersimpan di browser yang dipakai, jadi belum bisa untuk ujian sungguhan di beberapa HP. Versi dengan database dan login guru ada di [tahap 2](docs/ROADMAP.md).
+> **Status: demo.** Semua data tersimpan di browser yang dipakai, jadi belum bisa untuk ujian sungguhan di beberapa perangkat. Versi dengan database dan login guru ada di [tahap 2](docs/wiki/Rencana-dan-Keputusan.md).
 
 ## Yang sudah bisa dicoba
 
@@ -40,8 +40,8 @@ Untuk memasang demo di Vercel, impor repo ini. Tidak ada variabel lingkungan yan
 
 ## Dokumentasi
 
-- [Panduan guru](docs/PANDUAN-GURU.md): menyusun soal, membuka sesi, dan mengawasi
-- [Rencana dan keputusan](docs/ROADMAP.md): tahap pengerjaan dan alasan di baliknya
+- [Panduan guru](docs/wiki/Panduan-Guru.md): menyusun soal, membuka sesi, dan mengawasi
+- [Rencana dan keputusan](docs/wiki/Rencana-dan-Keputusan.md): tahap pengerjaan dan alasan di baliknya
 - [Arsitektur](docs/ARSITEKTUR.md): susunan kode dan rancangan versi server
 - [Berkontribusi](CONTRIBUTING.md)
 
