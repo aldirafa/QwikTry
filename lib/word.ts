@@ -364,9 +364,9 @@ export interface Picture {
 }
 
 /** Soal dari berkas Word. Gambarnya dikembalikan terpisah, karena baru bisa diperkecil di browser. */
-export function importWord(bytes: Uint8Array): Omit<Imported, 'images'> & { pictures: Map<string, Picture[]> } {
+export function importWord(bytes: Uint8Array): Omit<Imported, 'images' | 'notes'> & { pictures: Map<string, Picture[]> } {
   const { lines, files } = readWord(bytes);
-  const { images, ...rest } = parseLines(lines);
+  const { questions, passages, warnings, images } = parseLines(lines);
   const pictures = new Map<string, Picture[]>();
   for (const [id, list] of images) {
     const found = list.flatMap(({ file, label }) =>
@@ -374,5 +374,5 @@ export function importWord(bytes: Uint8Array): Omit<Imported, 'images'> & { pict
     );
     if (found.length > 0) pictures.set(id, found);
   }
-  return { ...rest, pictures };
+  return { questions, passages, warnings, pictures };
 }

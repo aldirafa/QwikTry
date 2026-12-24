@@ -52,6 +52,7 @@ export function blankQuestion(type: QuestionType, from?: Question): Question {
     imageAlt: from?.imageAlt,
     points: from?.points ?? 1,
     explanation: from?.explanation,
+    draft: from?.draft,
   };
   const previous =
     from?.type === 'single' || from?.type === 'multi'
@@ -96,7 +97,7 @@ export function blankExam(): Exam {
   };
 }
 
-function questionProblem(question: Question): string | null {
+export function questionProblem(question: Question): string | null {
   if (!question.prompt.trim()) return 'pertanyaannya masih kosong';
   if (!(question.points > 0)) return 'bobotnya harus lebih dari 0';
   switch (question.type) {
@@ -128,7 +129,7 @@ export function examProblems(exam: Exam): string[] {
     if (section.questions.length === 0) problems.push(`${section.title} belum punya soal.`);
     for (const question of section.questions) {
       number += 1;
-      const problem = questionProblem(question);
+      const problem = questionProblem(question) ?? (question.draft === undefined ? null : 'draf AI belum disetujui');
       if (problem) problems.push(`Soal ${number}: ${problem}.`);
     }
   }
