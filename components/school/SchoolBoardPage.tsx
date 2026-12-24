@@ -131,7 +131,14 @@ export function SchoolBoardPage({ sessionId }: { sessionId: string }) {
         board={board}
         now={now}
         canSeeScores={board.manager}
-        tools={board.manager && <Button onClick={() => setSettings(true)}>Atur sesi</Button>}
+        tools={
+          board.manager && (
+            <>
+              <ButtonLink href={`/sekolah/sesi/${sessionId}/analisis`}>Analisis soal</ButtonLink>
+              <Button onClick={() => setSettings(true)}>Atur sesi</Button>
+            </>
+          )
+        }
         notice={error && <p role="status" className="mt-5 rounded-xl bg-marker px-4 py-3 font-semibold">{error} Papan ini menampilkan data terakhir.</p>}
         actions={(row, close) => (
           <RowActions

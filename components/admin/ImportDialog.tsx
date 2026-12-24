@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { Markdown } from '@/components/Markdown';
 import { Button, Dialog, Field, inputClass } from '@/components/ui';
-import { LETTERS, QUESTION_TYPES } from '@/lib/exam';
+import { keyText, QUESTION_TYPES } from '@/lib/exam';
 import { stackImages } from '@/lib/image';
 import { parsePastedQuestions } from '@/lib/question-import';
 import type { Passage, Question } from '@/lib/types';
@@ -52,20 +52,6 @@ async function readFile(file: File): Promise<Result> {
     passages: await Promise.all(passages.map((p) => withImage(p, p.title))),
     warnings,
   };
-}
-
-function keyOf(question: Question): string {
-  switch (question.type) {
-    case 'single':
-    case 'multi': {
-      const ids = question.type === 'single' ? [question.correctId] : question.correctIds;
-      return question.options.flatMap((o, i) => (ids.includes(o.id) ? [LETTERS[i]] : [])).join(', ');
-    }
-    case 'judgment':
-      return question.statements.map((s) => question.labels[s.answer ? 0 : 1]).join(', ');
-    case 'short':
-      return question.accepted.join(' atau ');
-  }
 }
 
 export function ImportDialog({ onAdd, onClose }: { onAdd: (questions: Question[], passages: Passage[]) => void; onClose: () => void }) {
@@ -142,7 +128,7 @@ export function ImportDialog({ onAdd, onClose }: { onAdd: (questions: Question[]
                 {q.image && <img src={q.image} alt="" className="size-12 shrink-0 rounded border border-line object-cover" />}
               </div>
               <p className="mt-1 pl-9 text-soft">
-                {QUESTION_TYPES[q.type].label}, {keyOf(q) ? `kunci ${keyOf(q)}` : <span className="font-semibold text-rose-deep">belum ada kunci</span>}
+                {QUESTION_TYPES[q.type].label}, {keyText(q) ? `kunci ${keyText(q)}` : <span className="font-semibold text-rose-deep">belum ada kunci</span>}
                 {q.passageId && ', memakai teks bacaan'}
               </p>
             </li>

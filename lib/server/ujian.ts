@@ -44,23 +44,26 @@ function deviceKey(value: unknown): string {
 
 // Soal sesi tidak pernah berubah setelah dibuat, jadi aman disimpan di memori. Tanpa ini,
 // setiap jawaban peserta memaksa server membaca ulang seluruh soal dan gambarnya.
-const sessions = new Map<string, ExamSession>();
+const sessions = new Map<string, { session: ExamSession; until: number }>();
 const MAX_CACHED = 20;
+// Jadwalnya bisa berubah lewat salinan server lain, misalnya di Vercel. Jadi jangan disimpan lama.
+const CACHE_MS = 30_000;
 /** Panggil setelah jadwal sesi diubah atau sesinya dihapus. */
 export const forgetSession = (id: string) => void sessions.delete(id);
 
 function remember({ opens_at, closes_at, ...row }: SessionRow): ExamSession {
   const session = { ...row, opensAt: opens_at.getTime(), closesAt: closes_at.getTime() };
   if (sessions.size >= MAX_CACHED) sessions.delete(sessions.keys().next().value!);
-  sessions.set(session.id, session);
+  sessions.set(session.id, { session, until: Date.now() + CACHE_MS });
   return session;
 }
 
 export async function sessionById(id: string): Promise<ExamSession> {
   const cached = sessions.get(id);
-  if (cached) return cached;
+  if (cached && cached.until > Date.now()) return cached.session;
   const sql = await db();
   const [row] = await sql<SessionRow[]>`select id, token, name, exam, roster, opens_at, closes_at from sessions where id = ${id}`;
+  if (!row) forgetSession(id);
   if (!row) throw new Rejected(404, 'Sesi ini sudah tidak ada.');
   return remember(row);
 }

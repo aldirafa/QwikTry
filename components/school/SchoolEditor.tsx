@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import type { Bank } from '@/components/admin/BankDialog';
 import { ExamEditor } from '@/components/admin/ExamEditor';
 import { ButtonLink, Loading } from '@/components/ui';
 import { useSchool } from '@/hooks/useSchool';
@@ -10,6 +11,11 @@ import type { Exam } from '@/lib/types';
 import { SchoolSessionDialog } from './SchoolSessionDialog';
 
 const SAVE_DELAY = 800;
+
+const bank: Bank = {
+  search: (filter) => callSchool('bank-cari', filter),
+  pick: (refs) => callSchool('bank-ambil', { refs }),
+};
 
 /** Simpan otomatis, satu per satu, supaya nomor revisinya selalu berurutan. */
 function useDraft(initial: ExamDraft) {
@@ -73,6 +79,7 @@ function Editor({ draft }: { draft: ExamDraft }) {
     <ExamEditor
       exam={exam}
       save={save}
+      bank={bank}
       backHref="/sekolah"
       status={text[status]}
       failed={status === 'failed'}

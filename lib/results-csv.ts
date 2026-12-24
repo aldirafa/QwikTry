@@ -13,6 +13,9 @@ function lateNote({ late, lateRejected }: BoardRow): string {
   return `Soal ${late.join(' ')} (${verdict})`;
 }
 
+// BOM membuat Excel membaca huruf beraksen dengan benar.
+export const toCsv = (rows: (string | number)[][]) => '\uFEFF' + rows.map((row) => row.map(cell).join(',')).join('\r\n');
+
 export function resultsCsv(sectionTitles: string[], rows: BoardRow[]): string {
   const header = ['Nomor', 'Nama', 'Status', ...sectionTitles, 'Skor', 'Skor maksimal', 'Persen', 'Keluar halaman', 'Terkirim terlambat'];
   const lines = rows.map((row) => [
@@ -26,6 +29,5 @@ export function resultsCsv(sectionTitles: string[], rows: BoardRow[]): string {
     row.score ? row.leaves : '',
     lateNote(row),
   ]);
-  // BOM membuat Excel membaca huruf beraksen dengan benar.
-  return '\uFEFF' + [header, ...lines].map((line) => line.map(cell).join(',')).join('\r\n');
+  return toCsv([header, ...lines]);
 }

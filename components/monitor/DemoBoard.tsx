@@ -61,6 +61,7 @@ export function DemoBoard({ state, session }: { state: DemoState; session: ExamS
         now={now}
         canSeeScores
         actions={actions}
+        tools={<ButtonLink href={`/pengawas/${session.id}/analisis`}>Analisis soal</ButtonLink>}
         notice={
           session.token === DEMO_TOKENS.tka &&
           !visitorJoined && (

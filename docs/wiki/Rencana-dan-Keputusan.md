@@ -56,7 +56,7 @@ Bagian 3, untuk pemasangan:
 - [ ] Impor dari foto, memakai AI
 - [ ] AI menyusun draf dari teks, dokumen, atau foto, dengan API key milik sekolah
 - [ ] Guru wajib memeriksa setiap draf sebelum bisa dipakai
-- [ ] Bank soal dan analisis butir soal
+- [x] Bank soal dan analisis butir soal
 
 ### Tahap 4: uji coba
 
@@ -86,6 +86,10 @@ Bagian 3, untuk pemasangan:
 | Kepemilikan soal | Guru hanya melihat ujiannya sendiri dan yang dibagikan. Admin melihat semua | Soal ujian tidak mudah bocor antarguru |
 | Akun pengawas | Hanya papan pantau sesi yang ditugaskan, tanpa soal, kunci, dan nilai | Pengawas sering bukan guru mata pelajarannya |
 | Daftar siswa | Disimpan per kelas, hanya nomor dan nama, dipakai bersama semua guru | Tidak perlu menempel ulang setiap ujian |
+| Bank soal | Mencari di semua ujian yang boleh dibuka guru, lalu menyalin soalnya | Tidak ada gudang terpisah yang harus dirawat, dan hak aksesnya tetap sama |
+| Penyedia AI | Dipilih sekolah, dengan API key sendiri | Biaya dan aturan datanya di tangan sekolah |
+| Data yang dikirim ke AI | Hanya materi dan foto soal | Nama dan jawaban siswa tidak pernah keluar dari server sekolah |
+| Hasil AI | Selalu draf. Sesi tidak bisa dibuka sebelum tiap soalnya disetujui guru | AI bisa salah, terutama kuncinya |
 | Data siswa | Dihapus otomatis setelah 6 bulan, bisa diubah sekolah | Cukup untuk satu semester |
 | Pembahasan di versi sekolah | Muncul setelah token berakhir dan semua peserta selesai | Peserta yang selesai duluan tidak bisa membagikan kuncinya |
 | AI | Pilihan, bukan syarat. Key disimpan terenkripsi di server | Guru tanpa key tetap bisa memakai semuanya |
