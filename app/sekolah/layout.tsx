@@ -7,5 +7,5 @@ import { currentUser } from '@/lib/server/tamu';
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const user = await currentUser();
   if (!user) redirect('/masuk');
-  return <SchoolShell user={user} schoolName={(await getSettings()).schoolName}>{children}</SchoolShell>;
+  return <SchoolShell user={user} settings={await getSettings()}>{children}</SchoolShell>;
 }

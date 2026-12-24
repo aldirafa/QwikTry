@@ -18,6 +18,8 @@ interface BaseQuestion extends WithImage {
   prompt: RichText;
   points: number;
   explanation?: RichText;
+  /** Ada selama soal buatan AI belum disetujui guru. Isinya catatan untuk guru, atau kosong. */
+  draft?: string;
 }
 
 /** Pilihan ganda biasa: tepat satu jawaban benar. */
@@ -79,7 +81,7 @@ export interface Exam {
   showReview: boolean;
 }
 
-type WithoutKeys<Q extends Question> = Omit<Q, 'correctId' | 'correctIds' | 'accepted' | 'statements' | 'explanation'>;
+type WithoutKeys<Q extends Question> = Omit<Q, 'correctId' | 'correctIds' | 'accepted' | 'statements' | 'explanation' | 'draft'>;
 
 /** Soal yang aman dikirim ke gawai peserta: tanpa kunci dan pembahasan. */
 export type PaperQuestion =

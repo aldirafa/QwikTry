@@ -53,9 +53,8 @@ Bagian 3, untuk pemasangan:
 ### Tahap 3: AI dan impor
 
 - [x] Impor dari Word (.docx), termasuk nomor otomatis, tabel, gambar, dan rumus
-- [ ] Impor dari foto, memakai AI
-- [ ] AI menyusun draf dari teks, dokumen, atau foto, dengan API key milik sekolah
-- [ ] Guru wajib memeriksa setiap draf sebelum bisa dipakai
+- [x] Soal baru, atau salinan dari foto dan dokumen, lewat AI milik guru tanpa API key
+- [x] Guru wajib memeriksa setiap draf sebelum bisa dipakai
 - [x] Bank soal dan analisis butir soal
 
 ### Tahap 4: uji coba
@@ -87,12 +86,13 @@ Bagian 3, untuk pemasangan:
 | Akun pengawas | Hanya papan pantau sesi yang ditugaskan, tanpa soal, kunci, dan nilai | Pengawas sering bukan guru mata pelajarannya |
 | Daftar siswa | Disimpan per kelas, hanya nomor dan nama, dipakai bersama semua guru | Tidak perlu menempel ulang setiap ujian |
 | Bank soal | Mencari di semua ujian yang boleh dibuka guru, lalu menyalin soalnya | Tidak ada gudang terpisah yang harus dirawat, dan hak aksesnya tetap sama |
-| Penyedia AI | Dipilih sekolah, dengan API key sendiri | Biaya dan aturan datanya di tangan sekolah |
-| Data yang dikirim ke AI | Hanya materi dan foto soal | Nama dan jawaban siswa tidak pernah keluar dari server sekolah |
+| Sambungan ke AI | Tidak ada. Guru menyalin perintah ke AI miliknya, lalu menempelkan jawabannya | Ketentuan Gemini API melarang aplikasi yang mungkin diakses anak di bawah 18 tahun. Tidak ada key yang harus dijaga, dan guru bebas memilih AI |
+| Izin memakai AI | Mati sampai admin sekolah menyalakannya | Sekolah yang bertanggung jawab atas datanya |
+| Data yang dikirim ke AI | Hanya materi dan foto soal, dikirim oleh guru sendiri | QwikTry tidak pernah mengirim data siswa ke AI |
 | Hasil AI | Selalu draf. Sesi tidak bisa dibuka sebelum tiap soalnya disetujui guru | AI bisa salah, terutama kuncinya |
 | Data siswa | Dihapus otomatis setelah 6 bulan, bisa diubah sekolah | Cukup untuk satu semester |
 | Pembahasan di versi sekolah | Muncul setelah token berakhir dan semua peserta selesai | Peserta yang selesai duluan tidak bisa membagikan kuncinya |
-| AI | Pilihan, bukan syarat. Key disimpan terenkripsi di server | Guru tanpa key tetap bisa memakai semuanya |
+| AI | Pilihan, bukan syarat | Guru yang tidak memakainya tetap bisa memakai semua fitur lain |
 | Layar HP | Teks dan soal dibagi atas-bawah dengan pembatas yang bisa digeser | Peserta tidak perlu bolak-balik antara teks dan soal |
 
 ### Yang sengaja berbeda dari simulasi resmi

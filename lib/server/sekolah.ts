@@ -52,7 +52,7 @@ function cleanRoster(value: unknown): Participant[] {
 
 // Pengaturan
 
-const DEFAULTS: Settings = { schoolName: '', retentionMonths: 6 };
+const DEFAULTS: Settings = { schoolName: '', retentionMonths: 6, aiAllowed: false };
 
 export async function getSettings(): Promise<Settings> {
   const sql = await db();
@@ -60,11 +60,11 @@ export async function getSettings(): Promise<Settings> {
   return { ...DEFAULTS, ...row?.value };
 }
 
-export async function saveSettings(user: CurrentUser, { schoolName, retentionMonths }: Body): Promise<void> {
+export async function saveSettings(user: CurrentUser, { schoolName, retentionMonths, aiAllowed }: Body): Promise<void> {
   adminOnly(user);
   if (!RETENTION_CHOICES.includes(retentionMonths as number)) throw new Rejected(400, 'Lama penyimpanan tidak dikenali.');
   const sql = await db();
-  const value = sql.json(asJson({ schoolName: text(schoolName), retentionMonths }));
+  const value = sql.json(asJson({ schoolName: text(schoolName), retentionMonths, aiAllowed: aiAllowed === true }));
   await sql`insert into settings (key, value) values ('sekolah', ${value}) on conflict (key) do update set value = ${value}`;
 }
 

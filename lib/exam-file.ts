@@ -23,7 +23,7 @@ const hasSafeImage = (v: Json) =>
 
 function isQuestion(v: unknown): v is Question {
   if (!isObject(v) || !isText(v.id) || !isText(v.prompt) || typeof v.points !== 'number') return false;
-  if (![v.passageId, v.explanation].every(isOptionalText) || !hasSafeImage(v)) return false;
+  if (![v.passageId, v.explanation, v.draft].every(isOptionalText) || !hasSafeImage(v)) return false;
   switch (v.type) {
     case 'single':
       return isChoices(v.options) && isText(v.correctId);

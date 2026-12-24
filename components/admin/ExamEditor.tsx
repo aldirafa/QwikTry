@@ -5,8 +5,9 @@ import { PassageView } from '@/components/exam/PassageView';
 import { QuestionView } from '@/components/exam/QuestionView';
 import { Button, ButtonLink, Dialog, Field, inputClass } from '@/components/ui';
 import { addToExam, type Picked } from '@/lib/bank';
-import { allQuestions, blankQuestion, examProblems, newId, QUESTION_TYPES } from '@/lib/exam';
+import { allQuestions, blankQuestion, examProblems, newId, questionProblem, QUESTION_TYPES } from '@/lib/exam';
 import type { Answer, Exam, Passage, Question, Section } from '@/lib/types';
+import { AiDialog } from './AiDialog';
 import { BankDialog, type Bank } from './BankDialog';
 import { ImageField } from './ImageField';
 import { ImportDialog } from './ImportDialog';
@@ -59,13 +60,16 @@ interface EditorProps {
   /** Dialog untuk membuka sesi dari ujian ini. */
   sessionDialog: (close: () => void) => ReactNode;
   bank: Bank;
+  /** Izin sekolah untuk memakai AI. */
+  aiAllowed: boolean;
   /** Matikan selama masih ada perubahan yang belum tersimpan. */
   canOpen?: boolean;
 }
 
-export function ExamEditor({ exam, save, backHref, status, failed = false, sessionDialog, bank, canOpen = true }: EditorProps) {
+export function ExamEditor({ exam, save, backHref, status, failed = false, sessionDialog, bank, aiAllowed, canOpen = true }: EditorProps) {
   const [selectedId, setSelectedId] = useState<string | null>(allQuestions(exam)[0]?.id ?? null);
   const [importInto, setImportInto] = useState<string | null>(null);
+  const [aiInto, setAiInto] = useState<string | null>(null);
   const [bankInto, setBankInto] = useState<string | null>(null);
   const [passageId, setPassageId] = useState<string | null>(null);
   const [opening, setOpening] = useState(false);
@@ -88,6 +92,7 @@ export function ExamEditor({ exam, save, backHref, status, failed = false, sessi
     save(addToExam(exam, sectionId, picked));
     setSelectedId(picked.questions[0].id);
     setBankInto(null);
+    setAiInto(null);
     setImportInto(null);
   }
 
@@ -98,6 +103,15 @@ export function ExamEditor({ exam, save, backHref, status, failed = false, sessi
       const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       form.current?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
     }
+  }
+
+  /** Setujui draf ini, lalu lanjut ke draf berikutnya. */
+  function approve() {
+    if (!question || !section) return;
+    changeSection(section.id, { questions: section.questions.map((q) => (q.id === question.id ? { ...q, draft: undefined } : q)) });
+    const at = numbered.indexOf(question);
+    const next = [...numbered.slice(at + 1), ...numbered.slice(0, at)].find((q) => q.draft !== undefined);
+    if (next) select(next.id);
   }
 
   function removeQuestion() {
@@ -175,7 +189,7 @@ export function ExamEditor({ exam, save, backHref, status, failed = false, sessi
                       <b className="w-6 shrink-0 text-right tabular-nums">{numbered.indexOf(q) + 1}</b>
                       <span className="min-w-0">
                         <span className="block truncate leading-tight">{plain(q.prompt) || 'Belum ada pertanyaan'}</span>
-                        <span className={`block text-xs ${q.id === selectedId ? 'text-white/75' : 'text-soft'}`}>{QUESTION_TYPES[q.type].label}</span>
+                        <span className={`block text-xs ${q.id === selectedId ? 'text-white/75' : 'text-soft'}`}>{QUESTION_TYPES[q.type].label}{q.draft !== undefined && ', draf AI'}</span>
                       </span>
                     </button>
                   </li>
@@ -184,7 +198,8 @@ export function ExamEditor({ exam, save, backHref, status, failed = false, sessi
               <div className="mt-2 grid grid-cols-2 gap-2">
                 <Button className="px-2 text-sm" onClick={() => addQuestions(s.id, { questions: [blankQuestion('single')], passages: [] })}>Tambah soal</Button>
                 <Button className="px-2 text-sm" onClick={() => setImportInto(s.id)}>Impor soal</Button>
-                <Button className="col-span-2 px-2 text-sm" onClick={() => setBankInto(s.id)}>Ambil dari bank soal</Button>
+                <Button className="px-2 text-sm" onClick={() => setBankInto(s.id)}>Bank soal</Button>
+                <Button className="px-2 text-sm" onClick={() => setAiInto(s.id)}>Bantuan AI</Button>
               </div>
               {exam.sections.length > 1 && s.questions.length === 0 && (
                 <Button tone="danger" className="mt-2 w-full text-sm" onClick={() => change({ sections: exam.sections.filter((other) => other.id !== s.id) })}>Hapus bagian kosong</Button>
@@ -231,6 +246,14 @@ export function ExamEditor({ exam, save, backHref, status, failed = false, sessi
                 <Button className="px-3 text-sm" disabled={position === section.questions.length - 1} onClick={() => changeSection(section.id, { questions: move(section.questions, position, position + 1) })}>Turunkan</Button>
                 <Button tone="danger" className="px-3 text-sm" onClick={removeQuestion}>Hapus</Button>
               </div>
+              {question.draft !== undefined && (
+                <div className="mb-5 rounded-lg bg-marker/30 p-4">
+                  <p><b>Draf AI.</b> Kerjakan sendiri soalnya, lalu cocokkan kunci dan pembahasannya.{question.passageId && ' Periksa juga teks bacaannya.'}</p>
+                  {question.draft && <p className="mt-1">Catatan dari AI: {question.draft}</p>}
+                  <Button tone="ink" className="mt-3" disabled={questionProblem(question) !== null} onClick={approve}>Sudah benar, setujui</Button>
+                  {questionProblem(question) && <p className="mt-2 text-sm font-semibold text-rose-deep">Lengkapi dulu: {questionProblem(question)}.</p>}
+                </div>
+              )}
               <QuestionForm
                 key={question.id}
                 question={question}
@@ -248,7 +271,8 @@ export function ExamEditor({ exam, save, backHref, status, failed = false, sessi
             <p className="mx-auto mt-1 max-w-md text-soft">Sudah punya soal di Word? Pilih berkasnya, atau salin dan tempel. Tipe soal dan kuncinya dikenali otomatis.</p>
             <div className="mt-5 flex flex-wrap justify-center gap-2">
               <Button tone="primary" onClick={() => setImportInto(exam.sections[0].id)}>Impor soal</Button>
-              <Button onClick={() => setBankInto(exam.sections[0].id)}>Ambil dari bank soal</Button>
+              <Button onClick={() => setBankInto(exam.sections[0].id)}>Bank soal</Button>
+              <Button onClick={() => setAiInto(exam.sections[0].id)}>Bantuan AI</Button>
               <Button onClick={() => addQuestions(exam.sections[0].id, { questions: [blankQuestion('single')], passages: [] })}>Tulis satu per satu</Button>
             </div>
           </div>
@@ -256,6 +280,7 @@ export function ExamEditor({ exam, save, backHref, status, failed = false, sessi
       </div>
 
       {importInto && <ImportDialog onAdd={(questions, passages) => addQuestions(importInto, { questions, passages })} onClose={() => setImportInto(null)} />}
+      {aiInto && <AiDialog allowed={aiAllowed} onAdd={(picked) => addQuestions(aiInto, picked)} onClose={() => setAiInto(null)} />}
       {bankInto && <BankDialog bank={bank} examId={exam.id} onAdd={(picked) => addQuestions(bankInto, picked)} onClose={() => setBankInto(null)} />}
       {opening && sessionDialog(() => setOpening(false))}
       {passage && (

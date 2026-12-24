@@ -239,4 +239,19 @@ describe.skipIf(!url)('versi sekolah', async () => {
     expect(await status(school.getAnalysis(people.awas, { id: session.id }))).toBe(403);
     expect(await status(school.getAnalysis(people.budi, { id: session.id }))).toBe(404);
   });
+
+  test('draf AI menahan sesi di server, dan izin AI mati sampai admin menyalakannya', async () => {
+    const id = newId();
+    const [first, ...rest] = tkaExam.sections[0].questions;
+    const withDraft: Exam = { ...tkaExam, id, sections: [{ ...tkaExam.sections[0], questions: [{ ...first, draft: 'cek kunci' }, ...rest] }] };
+    const { rev } = await school.saveExam(people.siti, { exam: withDraft, rev: 0 });
+    const times = { opensAt: Date.now() - 1000, closesAt: Date.now() + 3_600_000 };
+    expect(await status(school.openSession(people.siti, { examId: id, ...times }))).toBe(400);
+    await school.saveExam(people.siti, { exam: { ...tkaExam, id }, rev });
+    expect(await status(school.openSession(people.siti, { examId: id, ...times }))).toBe(200);
+
+    expect((await school.getSettings()).aiAllowed).toBe(false);
+    await school.saveSettings(people.admin, { schoolName: 'x', retentionMonths: 6, aiAllowed: true });
+    expect((await school.getSettings()).aiAllowed).toBe(true);
+  });
 });

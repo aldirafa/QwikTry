@@ -9,6 +9,7 @@ const STATEMENT_LINE = /^[-•]\s*(.+?)\s*[[(]\s*(benar|salah|b|s)\s*[\])]$/i;
 const KEY_LINE = /^(?:kunci(?:\s+jawaban)?|jawaban|jawab)\s*[:=]\s*(.+)$/i;
 export const KEY_HEADING = /^\W*(?:kunci(?:\s+jawaban)?|jawaban)(?:\s+soal)?\W*$/i;
 const EXPLANATION_LINE = /^pembahasan\s*[:=]\s*(.*)$/i;
+const NOTE_LINE = /^catatan untuk guru\s*[:=]\s*(.+)$/i;
 const EXPLANATION_HEADING = /^\W*pembahasan\W*$/i;
 const KEY_PAIR = /(\d{1,3})\s*[.):-]?\s*([A-Ha-h](?:\s*(?:,|&|dan)\s*[A-Ha-h])*)(?![A-Za-z])/g;
 const KEY_LETTERS = /^[A-Ha-h](?:\s*(?:,|;|&|dan|\s)\s*[A-Ha-h])*\.?$/;
@@ -44,6 +45,8 @@ export interface Imported {
   warnings: string[];
   /** Gambar per id soal atau teks bacaan. */
   images: Map<string, ImageRef[]>;
+  /** Catatan untuk guru per id soal. */
+  notes: Map<string, string>;
 }
 
 interface Option {
@@ -183,6 +186,7 @@ export function parseLines(lines: SourceLine[]): Imported {
   const drafts: Draft[] = [];
   const passages: Stimulus[] = [];
   const warnings: string[] = [];
+  const notes = new Map<string, string>();
   let open: Stimulus | null = null;
   /** Bagian akhir dokumen yang berisi kunci atau pembahasan semua soal. */
   let appendix: 'keys' | 'explanations' | null = null;
@@ -271,6 +275,11 @@ export function parseLines(lines: SourceLine[]): Imported {
       draft.key = key[1].trim();
       continue;
     }
+    const note = text.match(NOTE_LINE);
+    if (note) {
+      notes.set(draft.id, note[1]);
+      continue;
+    }
     if (explanation) {
       draft.explanation = [explanation[1]];
       continue;
@@ -316,7 +325,7 @@ export function parseLines(lines: SourceLine[]): Imported {
 
   const questions = drafts.map((draft) => toQuestion(draft, warnings));
   const images = new Map([...drafts, ...passages].filter((d) => d.images.length > 0).map((d) => [d.id, d.images]));
-  return { questions, passages: passages.map(toPassage), warnings, images };
+  return { questions, passages: passages.map(toPassage), warnings, images, notes };
 }
 
 /** Soal yang ditempel dari Word, WhatsApp, atau catatan. */

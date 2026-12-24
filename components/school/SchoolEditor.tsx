@@ -8,6 +8,7 @@ import { useSchool } from '@/hooks/useSchool';
 import type { ExamDraft } from '@/lib/school';
 import { callSchool } from '@/lib/school-api';
 import type { Exam } from '@/lib/types';
+import { useAiAllowed } from './SchoolShell';
 import { SchoolSessionDialog } from './SchoolSessionDialog';
 
 const SAVE_DELAY = 800;
@@ -80,6 +81,7 @@ function Editor({ draft }: { draft: ExamDraft }) {
       exam={exam}
       save={save}
       bank={bank}
+      aiAllowed={useAiAllowed()}
       backHref="/sekolah"
       status={text[status]}
       failed={status === 'failed'}

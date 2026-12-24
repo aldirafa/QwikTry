@@ -84,6 +84,8 @@ export interface SessionAnalysis {
 export interface Settings {
   schoolName: string;
   retentionMonths: number;
+  /** Guru boleh memakai AI untuk menyusun soal. Mati sampai sekolah memutuskan. */
+  aiAllowed: boolean;
 }
 
 export type ParticipantAction =

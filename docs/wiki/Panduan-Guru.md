@@ -102,9 +102,20 @@ Lewat **Kelola**, pengawas bisa menambah 5 menit atau mengakhiri ujian seorang p
 
 Data siswa dihapus otomatis setelah batas yang diatur admin, bawaannya 6 bulan. Unduh nilainya sebelum itu. Halaman utama mengingatkan mulai 30 hari sebelumnya.
 
+## Menyusun soal dengan AI
+
+Di penyusun soal, pilih **Bantuan AI**. Tidak perlu API key.
+
+1. Pilih membuat soal baru, atau menyalin soal dari foto atau dokumen. Isi topik, jumlah, dan tipenya.
+2. Salin perintahnya, lalu tempel ke AI yang biasa kamu pakai. Lampirkan foto atau dokumennya di sana.
+3. Salin seluruh jawabannya, tempel kembali ke QwikTry, lalu tambahkan.
+4. Buka setiap draf, kerjakan soalnya, lalu pilih **Sudah benar, setujui**. Sesi baru bisa dibuka setelah semua draf disetujui.
+
+Di versi sekolah, admin harus mengizinkannya dulu. Baca [aturan privasinya](Privasi-dan-AI) sebelum memakai.
+
 ## Memakai lagi soal lama
 
-Di penyusun soal, pilih **Ambil dari bank soal**. Isinya soal dari semua ujian lain yang bisa kamu buka. Soal disalin beserta gambar dan teks bacaannya, jadi mengubahnya tidak mengubah ujian asalnya.
+Di penyusun soal, pilih **Bank soal**. Isinya soal dari semua ujian lain yang bisa kamu buka. Soal disalin beserta gambar dan teks bacaannya, jadi mengubahnya tidak mengubah ujian asalnya.
 
 ## Analisis soal
 

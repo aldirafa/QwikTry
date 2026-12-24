@@ -1,5 +1,6 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Button, Dialog, Field, inputClass, Loading } from '@/components/ui';
 import { useAction, useSchool } from '@/hooks/useSchool';
@@ -69,6 +70,7 @@ function PasswordDialog({ value, onClose }: { value: NewPassword; onClose: () =>
 }
 
 function SettingsForm({ initial }: { initial: Settings }) {
+  const router = useRouter();
   const [form, setForm] = useState(initial);
   const [saved, setSaved] = useState(false);
   const { busy, error, run } = useAction();
@@ -87,8 +89,27 @@ function SettingsForm({ initial }: { initial: Settings }) {
         </Field>
       </div>
       {form.retentionMonths < initial.retentionMonths && <p className="font-semibold text-rose-deep">Data yang lebih lama dari {form.retentionMonths} bulan akan terhapus dalam satu jam setelah disimpan. Unduh nilainya dulu.</p>}
+      <label className="flex items-start gap-3">
+        <input type="checkbox" checked={form.aiAllowed} onChange={(e) => change({ aiAllowed: e.target.checked })} className="mt-1 size-5 shrink-0 accent-ink" />
+        <span>
+          <span className="block font-semibold">Izinkan guru memakai AI untuk menyusun soal</span>
+          <span className="block text-sm text-soft">QwikTry hanya menyiapkan perintahnya. Guru memakai akun AI miliknya sendiri, dan diingatkan untuk tidak memasukkan data siswa.</span>
+        </span>
+      </label>
       {error && <p role="alert" className="font-semibold text-rose-deep">{error}</p>}
-      <Button tone="ink" disabled={busy} onClick={() => void run(() => callSchool('atur-simpan', form).then(() => setSaved(true)))}>{saved ? 'Tersimpan' : 'Simpan pengaturan'}</Button>
+      <Button
+        tone="ink"
+        disabled={busy}
+        onClick={() =>
+          void run(async () => {
+            await callSchool('atur-simpan', form);
+            setSaved(true);
+            router.refresh();
+          })
+        }
+      >
+        {saved ? 'Tersimpan' : 'Simpan pengaturan'}
+      </Button>
     </div>
   );
 }

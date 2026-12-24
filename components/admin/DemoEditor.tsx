@@ -28,6 +28,7 @@ export function DemoEditor({ exam }: { exam: Exam }) {
       exam={exam}
       save={save}
       bank={bank}
+      aiAllowed
       backHref="/admin"
       status={error || 'Perubahan tersimpan otomatis.'}
       failed={error !== ''}
